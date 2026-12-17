@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITULO__</title>
+<style>
+  :root { --fondo: #e8f4ff; --primario: #2f5fd0; --acento: #ffc93c; --texto: #1d2433; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--fondo); color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    display: flex; justify-content: center; align-items: flex-start; overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #juego { width: 960px; max-width: 100%; margin: 6px auto; }
+  #hud {
+    display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap;
+    background: var(--primario); color: #fff; padding: 8px 12px; border-radius: 14px 14px 0 0;
+    font-weight: 700; font-size: clamp(13px, 1.9vw, 17px);
+  }
+  #hud-titulo { flex: 1 1 160px; font-size: 1.1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #hud-datos { display: flex; gap: 8px; flex-wrap: wrap; }
+  #hud-datos span { background: rgba(255,255,255,.18); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  #hud-datos span:empty { display: none; }
+  #hud-botones { display: flex; gap: 6px; }
+  .btn-chico {
+    font: inherit; font-size: .9em; color: var(--primario); background: #fff; border: 0; border-radius: 999px;
+    padding: 7px 13px; min-height: 36px; cursor: pointer; font-weight: 700;
+  }
+  .btn-chico:hover { background: var(--acento); color: #1b1b1b; }
+  #escenario { position: relative; width: 100%; height: 540px; background: #fff; overflow: hidden; font-size: 16px; }
+  #lienzo { display: block; width: 100%; height: 100%; touch-action: none; outline: none; cursor: pointer; }
+  #mensaje {
+    margin: 0; min-height: 3.4em; padding: 9px 14px; background: #fff; border-radius: 0 0 14px 14px;
+    border-top: 4px solid var(--acento); font-size: clamp(14px, 2vw, 18px); font-weight: 600; line-height: 1.35;
+  }
+  .pantalla {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: .7em; padding: 1.2em 2em; text-align: center; overflow-y: auto;
+    background: rgba(255,255,255,.93);
+  }
+  .pantalla[hidden] { display: none; }
+  .tarjeta {
+    background: #fff; border: .25em solid var(--primario); border-radius: 1.4em; padding: 1.1em 1.6em;
+    max-width: 46em; width: 100%; box-shadow: 0 .5em 0 rgba(0,0,0,.12); max-height: 100%; overflow-y: auto;
+  }
+  .pantalla h1 { margin: 0 0 .2em; font-size: 2.3em; line-height: 1.1; color: var(--primario); }
+  .pantalla h2 { margin: 0 0 .3em; font-size: 1.7em; color: var(--primario); }
+  .pantalla p { margin: .35em 0; font-size: 1.15em; line-height: 1.35; }
+  .etiqueta { display: inline-block; background: var(--acento); color: #1b1b1b; font-weight: 800; padding: .2em .8em; border-radius: 999px; font-size: .95em; }
+  .btn-grande {
+    font: inherit; font-size: 1.7em; font-weight: 800; color: #1b1b1b; background: var(--acento);
+    border: .14em solid #fff; outline: .12em solid var(--primario); border-radius: .7em; padding: .35em 1.5em; margin-top: .4em;
+    min-height: 2.4em; min-width: 7em; cursor: pointer; box-shadow: 0 .22em 0 rgba(0,0,0,.25);
+  }
+  .btn-grande:hover, .btn-grande:focus-visible { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn-grande:active { transform: translateY(.12em); box-shadow: 0 .08em 0 rgba(0,0,0,.25); }
+  .btn-grande:disabled { opacity: .5; cursor: not-allowed; }
+  .enlace { font: inherit; font-size: 1em; background: none; border: 0; color: var(--primario); text-decoration: underline; cursor: pointer; padding: .5em .8em; font-weight: 700; }
+  .ganado h1 { color: #15803d; } .perdido h1 { color: #b45309; }
+  #final-resumen-caja { text-align: left; background: var(--fondo); border-radius: .8em; padding: .5em 1em; margin: .5em 0; }
+  #final-resumen-caja strong { font-size: 1.05em; }
+  #final-resumen { margin: .3em 0 0; padding-left: 1.2em; font-size: 1em; line-height: 1.35; }
+  #lista-fuentes { text-align: left; margin: .4em 0; padding-left: 1.2em; font-size: .95em; line-height: 1.35; }
+  #lista-fuentes li { margin-bottom: .55em; }
+  #lista-fuentes a { color: var(--primario); font-weight: 700; }
+  #lista-fuentes .url { display: block; font-size: .8em; color: #5b6475; word-break: break-all; }
+  .nota { font-size: .9em !important; color: #5b6475; }
+  body.bajo #juego { margin: 2px auto; }
+  body.bajo #hud { padding: 3px 10px; font-size: 12px; border-radius: 10px 10px 0 0; }
+  body.bajo .btn-chico { min-height: 28px; padding: 3px 10px; }
+  body.bajo #mensaje, body.msj-lienzo #mensaje { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+  @media (prefers-reduced-motion: reduce) { .btn-grande { transition: none; } }
+</style>
+</head>
+<body>
+<main id="juego">
+  <header id="hud">
+    <div id="hud-titulo"></div>
+    <div id="hud-datos"><span id="hud-nivel"></span><span id="hud-aciertos"></span><span id="hud-errores"></span></div>
+    <div id="hud-botones">
+      <button type="button" class="btn-chico" id="btn-sonido" aria-pressed="true">Sonido: sí</button>
+      <button type="button" class="btn-chico" id="btn-creditos">Fuentes</button>
+    </div>
+  </header>
+  <div id="escenario">
+    <canvas id="lienzo" width="960" height="540" tabindex="0" aria-label="Área de juego. Usa la tecla Espacio o toca la pantalla."></canvas>
+
+    <section id="pantalla-inicio" class="pantalla" aria-labelledby="inicio-titulo">
+      <div class="tarjeta">
+        <span class="etiqueta" id="inicio-grado"></span>
+        <h1 id="inicio-titulo"></h1>
+        <p id="inicio-objetivo"></p>
+        <p id="inicio-instrucciones"></p>
+        <button type="button" class="btn-grande" id="btn-jugar">Jugar</button>
+        <div><button type="button" class="enlace" id="btn-creditos-inicio">Créditos y fuentes</button></div>
+      </div>
+    </section>
+
+    <section id="pantalla-final" class="pantalla" hidden aria-labelledby="final-titulo">
+      <div class="tarjeta">
+        <h1 id="final-titulo"></h1>
+        <p id="final-mensaje"></p>
+        <p><span class="etiqueta" id="final-marcador"></span></p>
+        <div id="final-resumen-caja" hidden><strong>Lo que mediste:</strong><ul id="final-resumen"></ul></div>
+        <button type="button" class="btn-grande" id="btn-reintentar">Jugar otra vez</button>
+        <div><button type="button" class="enlace" id="btn-creditos-final">Créditos y fuentes</button></div>
+      </div>
+    </section>
+
+    <section id="pantalla-creditos" class="pantalla" hidden aria-labelledby="creditos-titulo">
+      <div class="tarjeta">
+        <h2 id="creditos-titulo">Créditos y fuentes</h2>
+        <p>Los datos de este juego vienen de estas fuentes:</p>
+        <ul id="lista-fuentes"></ul>
+        <p class="nota">Juego armado por agentes de inteligencia artificial sobre un motor fijo y comprobado con pruebas automáticas. Física: Planck.js (licencia MIT). Funciona sin internet.</p>
+        <button type="button" class="btn-grande" id="btn-cerrar-creditos">Volver</button>
+      </div>
+    </section>
+  </div>
+  <p id="mensaje" role="status" aria-live="polite"></p>
+</main>
+<script>/*__PLANCK__*/</script>
+<script id="spec" type="application/json">__SPEC__</script>
+<script>/*__MECANICAS__*/</script>
+<script>/*__NUCLEO__*/</script>
+</body>
+</html>

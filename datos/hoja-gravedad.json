@@ -1,0 +1,52 @@
+{
+  "tema": "gravedad",
+  "descripcion": "Hechos con fuente que el juego «Suelta y acierta» puede mostrar. validar y verificar comparan la spec y lo que se ve en pantalla con estos valores.",
+  "hechos": [
+    {
+      "id": "g_tierra",
+      "mundo": "Tierra",
+      "dato": "Aceleración de la gravedad en la superficie de la Tierra",
+      "valor": 9.80,
+      "unidad": "m/s²",
+      "texto": "9,80 m/s²",
+      "fuente": "NASA, Moon Fact Sheet (columna de comparación con la Tierra)",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+    },
+    {
+      "id": "g_luna",
+      "mundo": "Luna",
+      "dato": "Aceleración de la gravedad en la superficie de la Luna",
+      "valor": 1.62,
+      "unidad": "m/s²",
+      "texto": "1,62 m/s²",
+      "fuente": "NASA, Moon Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+    },
+    {
+      "id": "caida_libre_masa",
+      "dato": "Sin resistencia del aire, todos los objetos caen con la misma aceleración, sea cual sea su masa",
+      "valor": "0 pasos de diferencia entre dos masas distintas",
+      "texto": "Sin aire, el peso no cambia el tiempo de caída",
+      "fuente": "OpenStax, University Physics Volume 1, sección 3.5 Free Fall",
+      "url": "https://openstax.org/books/university-physics-volume-1/pages/3-5-free-fall"
+    },
+    {
+      "id": "tiempo_caida",
+      "dato": "Tiempo de caída desde el reposo y una altura h: t = √(2h/g)",
+      "valor": "t = √(2h/g)",
+      "texto": "A menor gravedad, más tarda en caer",
+      "fuente": "OpenStax, University Physics Volume 1, sección 3.5 Free Fall",
+      "url": "https://openstax.org/books/university-physics-volume-1/pages/3-5-free-fall"
+    },
+    {
+      "id": "apolo_15",
+      "dato": "En 1971, en la misión Apolo 15, el astronauta David Scott soltó en la Luna un martillo y una pluma al mismo tiempo y tocaron el suelo a la vez",
+      "valor": "martillo de 1,32 kg y pluma de 0,03 kg, llegaron a la vez",
+      "masa_martillo_kg": 1.32,
+      "masa_pluma_kg": 0.03,
+      "texto": "El martillo y la pluma llegaron juntos al suelo de la Luna",
+      "fuente": "NASA, The Apollo 15 Hammer-Feather Drop",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html"
+    }
+  ]
+}

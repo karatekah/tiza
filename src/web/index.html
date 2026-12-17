@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Tiza · Juegos de aula hechos por agentes</title>
+  <meta name="description" content="Escribe qué quieres enseñar y unos agentes preparan, prueban, corrigen y publican un juego para tu aula.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23c2410c'/%3E%3Crect x='8' y='13' width='16' height='6' rx='3' transform='rotate(-35 16 16)' fill='%23fff7ed'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#pedido">Ir al pedido</a>
+
+  <header class="cabecera">
+    <a class="marca" href="./" aria-label="Tiza, inicio">
+      <svg class="marca-icono" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="currentColor"/>
+        <rect x="8" y="13" width="16" height="6" rx="3" transform="rotate(-35 16 16)" fill="#fff7ed"/>
+        <circle cx="23.5" cy="23" r="1.4" fill="#fff7ed" opacity=".75"/>
+      </svg>
+      <span class="marca-nombre">Tiza</span>
+      <span class="marca-lema">juegos de aula hechos por agentes</span>
+    </a>
+    <div id="estado-servidor" class="estado-servidor cargando" role="status" aria-live="polite">
+      <span class="punto" aria-hidden="true"></span>
+      <span id="estado-servidor-texto">Consultando el servidor…</span>
+    </div>
+  </header>
+
+  <main id="principal">
+    <!-- Inicio: pedido del docente -->
+    <section id="inicio" class="heroe" aria-labelledby="titulo-heroe">
+      <p class="insignia"><span class="insignia-punto" aria-hidden="true"></span>Los agentes planifican, juegan, miden y corrigen</p>
+      <h1 id="titulo-heroe">¿Qué quieres enseñar hoy?</h1>
+      <p class="bajada">Escríbelo con tus palabras. Unos agentes preparan el juego, lo juegan para probarlo, comprueban que la ciencia esté bien y te lo entregan listo para el aula.</p>
+
+      <form id="form-pedido" class="compositor" autocomplete="off">
+        <label class="oculto" for="pedido">Tu pedido</label>
+        <textarea id="pedido" name="pedido" rows="3" maxlength="600" required
+          placeholder="Quiero un juego para enseñar la gravedad a mis alumnos de 4.º"></textarea>
+        <div class="compositor-barra">
+          <span class="compositor-ayuda">Enter para enviar · Mayús + Enter para otra línea</span>
+          <button id="btn-enviar" class="boton-enviar" type="submit">
+            <span id="btn-enviar-texto">Crear juego</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </form>
+      <p id="error-envio" class="aviso aviso-error" role="alert" hidden></p>
+
+      <div class="ejemplos" aria-label="Ejemplos de pedidos">
+        <span class="ejemplos-titulo">Prueba con</span>
+        <button type="button" class="ejemplo" data-pedido="Quiero un juego para enseñar la gravedad a mis alumnos de 4.º">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="5" r="2.6" fill="currentColor"/><path d="M10 9.5v6M7 13l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          La gravedad, 4.º
+        </button>
+        <button type="button" class="ejemplo" data-pedido="Un juego sobre el ciclo de vida del frijol para mis alumnos de 3.º de primaria">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17V9M10 11c0-3 2-5 5.5-5 0 3.2-2 5-5.5 5ZM10 13c0-2.4-1.6-4-4.5-4 0 2.6 1.6 4 4.5 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Ciclo de vida del frijol
+        </button>
+        <button type="button" class="ejemplo" data-pedido="Quiero enseñar el ciclo del agua a mis alumnos de 5.º de primaria">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3c3 3.6 4.6 6 4.6 8.2A4.6 4.6 0 0 1 10 16a4.6 4.6 0 0 1-4.600-4.800C5.400 9 7 6.600 10 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          El ciclo del agua
+        </button>
+        <button type="button" class="ejemplo" data-pedido="Un juego sobre cómo la oruga se convierte en mariposa, para 2.º de primaria">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6v9M10 8C8.500 5 6 4 3.500 4.500c-.4 3 .8 5 3.500 5.500-2 .6-2.700 2.400-2 4.500 2.400.2 4-1 5-3.500M10 8c1.500-3 4-4 6.500-3.500.4 3-.8 5-3.500 5.500 2 .6 2.700 2.400 2 4.500-2.400.2-4-1-5-3.500" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          De oruga a mariposa
+        </button>
+      </div>
+
+      <ul class="como-funciona" aria-label="Cómo trabaja Tiza">
+        <li>
+          <span class="como-num">1</span>
+          <strong>Planifican el reto</strong>
+          <span>Convierten tu frase en un objetivo de clase, con datos y fuentes.</span>
+        </li>
+        <li>
+          <span class="como-num">2</span>
+          <strong>Juegan y miden</strong>
+          <span>Un bot juega el juego y se mide la ciencia. Si algo falla, lo corrigen.</span>
+        </li>
+        <li>
+          <span class="como-num">3</span>
+          <strong>Te lo entregan</strong>
+          <span>Un enlace para celulares y un archivo que funciona sin internet.</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Trabajo en curso / pedido abierto -->
+    <section id="trabajo" class="trabajo" hidden aria-label="Pedido en curso">
+      <div class="pedido-actual">
+        <div class="pedido-actual-texto">
+          <span class="sobretitulo">Tu pedido</span>
+          <p id="pedido-texto" class="pedido-cita"></p>
+        </div>
+        <div class="pedido-actual-meta">
+          <span id="pedido-estado" class="chip"></span>
+          <span id="cronometro" class="cronometro" hidden></span>
+          <button id="btn-nuevo" type="button" class="boton boton-suave">Nuevo pedido</button>
+        </div>
+      </div>
+
+      <p id="aviso-conexion" class="aviso aviso-alerta" role="status" hidden></p>
+
+      <section id="resultado" class="resultado" hidden aria-label="Resultado"></section>
+
+      <div class="columnas">
+        <section class="columna para-ti" aria-labelledby="titulo-para-ti">
+          <header class="columna-cabecera">
+            <h2 id="titulo-para-ti">Para ti</h2>
+            <p>Lo que está pasando, en simple.</p>
+          </header>
+          <p id="estado-grande" class="estado-grande" aria-live="polite"></p>
+          <ol id="linea" class="linea"></ol>
+        </section>
+
+        <section class="columna agentes" aria-labelledby="titulo-agentes">
+          <header class="columna-cabecera">
+            <h2 id="titulo-agentes">Lo que hicieron los agentes</h2>
+            <p>Registro real: cada tarjeta aparece cuando el paso ocurre. <span id="conteo-eventos"></span></p>
+          </header>
+          <ol id="ruta" class="ruta" aria-label="Etapas recorridas"></ol>
+          <div id="registro" class="registro"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Historial -->
+    <section id="historial" class="historial" aria-labelledby="titulo-historial">
+      <div class="historial-cabecera">
+        <h2 id="titulo-historial">Pedidos anteriores</h2>
+        <button id="btn-recargar-historial" type="button" class="boton boton-suave boton-chico">Actualizar</button>
+      </div>
+      <div id="lista-historial" class="lista-historial" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <span>Tiza</span>
+    <span>El archivo descargado funciona sin internet en computadoras; el enlace es para celulares.</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+{
+  "mecanica": "cuida_y_ordena",
+  "tema": "frijol",
+  "titulo": "El viaje del frijol",
+  "grado": "2.º y 3.º de primaria",
+  "objetivo": "Reconocer qué necesita el frijol en cada etapa de su vida y ordenar las etapas, de la semilla a la vaina con semillas nuevas.",
+  "instrucciones": "Elige todo lo que necesita tu frijol en cada etapa para que crezca. Después, ordena las etapas de su vida. ¡Cuida tus corazones: cada error quita uno!",
+  "mensajes": {
+    "victoria": "¡Lo lograste! Tu frijol creció desde la semilla hasta la vaina con semillas nuevas. Cada semilla puede empezar el ciclo otra vez.",
+    "derrota": "Se acabaron los corazones. ¡Inténtalo otra vez y cuida mejor a tu frijol!"
+  },
+  "arte": {
+    "paleta": {
+      "fondo": "#eef7ee",
+      "primario": "#2e7d32",
+      "acento": "#fb8c00",
+      "texto": "#22313f"
+    },
+    "sprites": {
+      "semilla": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><ellipse cx=\"60\" cy=\"97\" rx=\"15\" ry=\"10\" fill=\"#9b3b2f\" transform=\"rotate(-14 60 97)\"/><ellipse cx=\"54\" cy=\"93\" rx=\"5\" ry=\"2\" fill=\"#ffffff\" opacity=\"0.35\"/><ellipse cx=\"62\" cy=\"103\" rx=\"4.5\" ry=\"1.8\" fill=\"#fff3e0\"/></svg>",
+      "raiz": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M61 100 Q56 108 62 117\" fill=\"none\" stroke=\"#f7ecd0\" stroke-width=\"4\" stroke-linecap=\"round\"/><ellipse cx=\"60\" cy=\"93\" rx=\"15\" ry=\"10\" fill=\"#9b3b2f\" transform=\"rotate(-14 60 93)\"/><ellipse cx=\"54\" cy=\"89\" rx=\"5\" ry=\"2\" fill=\"#ffffff\" opacity=\"0.35\"/><ellipse cx=\"62\" cy=\"99\" rx=\"4.5\" ry=\"1.8\" fill=\"#fff3e0\"/></svg>",
+      "brote": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g fill=\"none\" stroke=\"#f7ecd0\" stroke-linecap=\"round\"><path d=\"M60 96 Q55 106 61 117\" stroke-width=\"4\"/><path d=\"M58 103 Q49 105 44 112\" stroke-width=\"2.5\"/><path d=\"M60 109 Q69 110 74 116\" stroke-width=\"2.5\"/></g><path d=\"M60 96 Q56 80 60 64\" fill=\"none\" stroke=\"#2e7d32\" stroke-width=\"4\" stroke-linecap=\"round\"/><ellipse cx=\"52\" cy=\"58\" rx=\"6\" ry=\"10\" fill=\"#c5d86d\" transform=\"rotate(-38 52 58)\"/><ellipse cx=\"68\" cy=\"58\" rx=\"6\" ry=\"10\" fill=\"#c5d86d\" transform=\"rotate(38 68 58)\"/><path d=\"M60 64 Q56 54 60 46 Q64 54 60 64Z\" fill=\"#66bb6a\"/></svg>",
+      "hojas": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g fill=\"none\" stroke=\"#f7ecd0\" stroke-linecap=\"round\"><path d=\"M60 96 Q55 106 61 117\" stroke-width=\"4\"/><path d=\"M58 103 Q49 105 44 112\" stroke-width=\"2.5\"/><path d=\"M60 109 Q69 110 74 116\" stroke-width=\"2.5\"/></g><path d=\"M60 96 Q55 63 60 30\" fill=\"none\" stroke=\"#2e7d32\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M60 58 Q76 43 93 56 Q76 69 60 58Z\" fill=\"#43a047\"/><path d=\"M60 58 Q44 43 27 56 Q44 69 60 58Z\" fill=\"#43a047\"/><path d=\"M60 30 Q51 19 60 7 Q69 19 60 30Z\" fill=\"#66bb6a\"/><path d=\"M60 30 Q46 28 39 17 Q54 16 60 30Z\" fill=\"#66bb6a\"/><path d=\"M60 30 Q74 28 81 17 Q66 16 60 30Z\" fill=\"#66bb6a\"/></svg>",
+      "flor": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g fill=\"none\" stroke=\"#f7ecd0\" stroke-linecap=\"round\"><path d=\"M60 96 Q55 106 61 117\" stroke-width=\"4\"/><path d=\"M58 103 Q49 105 44 112\" stroke-width=\"2.5\"/><path d=\"M60 109 Q69 110 74 116\" stroke-width=\"2.5\"/></g><path d=\"M60 96 Q55 63 60 30\" fill=\"none\" stroke=\"#2e7d32\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M60 58 Q76 43 93 56 Q76 69 60 58Z\" fill=\"#43a047\"/><path d=\"M60 58 Q44 43 27 56 Q44 69 60 58Z\" fill=\"#43a047\"/><path d=\"M60 30 Q51 19 60 7 Q69 19 60 30Z\" fill=\"#66bb6a\"/><path d=\"M60 30 Q46 28 39 17 Q54 16 60 30Z\" fill=\"#66bb6a\"/><path d=\"M60 30 Q74 28 81 17 Q66 16 60 30Z\" fill=\"#66bb6a\"/><g><circle cx=\"79\" cy=\"36\" r=\"5\" fill=\"#ffffff\"/><circle cx=\"89\" cy=\"36\" r=\"5\" fill=\"#ffffff\"/><circle cx=\"84\" cy=\"31\" r=\"5\" fill=\"#f3e5f5\"/><circle cx=\"84\" cy=\"41\" r=\"5\" fill=\"#f3e5f5\"/><circle cx=\"84\" cy=\"36\" r=\"3.2\" fill=\"#fdd835\"/></g><g><circle cx=\"31\" cy=\"38\" r=\"5\" fill=\"#ffffff\"/><circle cx=\"41\" cy=\"38\" r=\"5\" fill=\"#ffffff\"/><circle cx=\"36\" cy=\"33\" r=\"5\" fill=\"#f3e5f5\"/><circle cx=\"36\" cy=\"43\" r=\"5\" fill=\"#f3e5f5\"/><circle cx=\"36\" cy=\"38\" r=\"3.2\" fill=\"#fdd835\"/></g><g><circle cx=\"61\" cy=\"46\" r=\"5\" fill=\"#ffffff\"/><circle cx=\"71\" cy=\"46\" r=\"5\" fill=\"#ffffff\"/><circle cx=\"66\" cy=\"41\" r=\"5\" fill=\"#f3e5f5\"/><circle cx=\"66\" cy=\"51\" r=\"5\" fill=\"#f3e5f5\"/><circle cx=\"66\" cy=\"46\" r=\"3.2\" fill=\"#fdd835\"/></g></svg>",
+      "vaina": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g fill=\"none\" stroke=\"#f7ecd0\" stroke-linecap=\"round\"><path d=\"M60 96 Q55 106 61 117\" stroke-width=\"4\"/><path d=\"M58 103 Q49 105 44 112\" stroke-width=\"2.5\"/><path d=\"M60 109 Q69 110 74 116\" stroke-width=\"2.5\"/></g><path d=\"M60 96 Q55 63 60 30\" fill=\"none\" stroke=\"#6d8b3a\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M60 58 Q76 43 93 56 Q76 69 60 58Z\" fill=\"#8fae45\"/><path d=\"M60 58 Q44 43 27 56 Q44 69 60 58Z\" fill=\"#8fae45\"/><path d=\"M60 30 Q51 19 60 7 Q69 19 60 30Z\" fill=\"#a8bd55\"/><path d=\"M60 30 Q46 28 39 17 Q54 16 60 30Z\" fill=\"#a8bd55\"/><path d=\"M60 30 Q74 28 81 17 Q66 16 60 30Z\" fill=\"#a8bd55\"/><path d=\"M86 40 Q94 55 87 70 Q78 55 86 40Z\" fill=\"#d4a94e\"/><circle cx=\"86\" cy=\"49\" r=\"2\" fill=\"#000000\" opacity=\"0.15\"/><circle cx=\"86\" cy=\"56\" r=\"2\" fill=\"#000000\" opacity=\"0.15\"/><circle cx=\"86\" cy=\"62\" r=\"2\" fill=\"#000000\" opacity=\"0.15\"/><path d=\"M34 42 Q42 56 35 70 Q26 56 34 42Z\" fill=\"#d4a94e\"/><circle cx=\"34\" cy=\"50\" r=\"2\" fill=\"#000000\" opacity=\"0.15\"/><circle cx=\"34\" cy=\"57\" r=\"2\" fill=\"#000000\" opacity=\"0.15\"/><circle cx=\"34\" cy=\"63\" r=\"2\" fill=\"#000000\" opacity=\"0.15\"/><path d=\"M68 44 Q76 57 69 70 Q60 57 68 44Z\" fill=\"#c9a04a\"/><circle cx=\"68\" cy=\"52\" r=\"2\" fill=\"#000000\" opacity=\"0.15\"/><circle cx=\"68\" cy=\"58\" r=\"2\" fill=\"#000000\" opacity=\"0.15\"/><circle cx=\"68\" cy=\"63\" r=\"2\" fill=\"#000000\" opacity=\"0.15\"/></svg>",
+      "semillas_nuevas": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 96 Q57 84 60 74\" fill=\"none\" stroke=\"#8d8a3a\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M18 34 Q60 4 102 34 Q60 56 18 34Z\" fill=\"#d4a94e\"/><path d=\"M26 34 Q60 14 94 34 Q60 46 26 34Z\" fill=\"#f6e3b4\"/><ellipse cx=\"40\" cy=\"33\" rx=\"7\" ry=\"5\" fill=\"#9b3b2f\" transform=\"rotate(-10 40 33)\"/><ellipse cx=\"54\" cy=\"30\" rx=\"7\" ry=\"5\" fill=\"#9b3b2f\" transform=\"rotate(0 54 30)\"/><ellipse cx=\"67\" cy=\"30\" rx=\"7\" ry=\"5\" fill=\"#9b3b2f\" transform=\"rotate(0 67 30)\"/><ellipse cx=\"80\" cy=\"33\" rx=\"7\" ry=\"5\" fill=\"#9b3b2f\" transform=\"rotate(10 80 33)\"/><ellipse cx=\"46\" cy=\"62\" rx=\"7\" ry=\"5\" fill=\"#9b3b2f\" transform=\"rotate(30 46 62)\"/><ellipse cx=\"76\" cy=\"70\" rx=\"7\" ry=\"5\" fill=\"#9b3b2f\" transform=\"rotate(-25 76 70)\"/><ellipse cx=\"60\" cy=\"92\" rx=\"7\" ry=\"5\" fill=\"#9b3b2f\" transform=\"rotate(10 60 92)\"/></svg>"
+    }
+  },
+  "fuentes": [
+    {
+      "dato": "Requisitos de la germinación",
+      "valor": "Agua, oxígeno y temperatura adecuada; la raíz sale primero y la luz actúa cuando el brote sale del suelo.",
+      "fuente": "Kimball, Biology (LibreTexts), 16.4B Germination of Seeds",
+      "url": "https://bio.libretexts.org/Bookshelves/Introductory_and_General_Biology/Biology_(Kimball)/16:_The_Anatomy_and_Physiology_of_Plants/16.04:_Plant_Development_-_Fundamentals/16.4B:_Germination_of_Seeds"
+    },
+    {
+      "dato": "Orden de las etapas del frijol",
+      "valor": "Escala fenológica del CIAT, de la germinación (V0) a la maduración (R9); en el juego: semilla, raíz, brote, hojas, flor y vaina.",
+      "fuente": "CIAT, Etapas de desarrollo de la planta de frijol común (AGRIS, FAO)",
+      "url": "https://agris.fao.org/search/es/records/67235e9d8aa2fad1ce46e8fb"
+    },
+    {
+      "dato": "Idea errónea que el juego corrige",
+      "valor": "Muchos niños creen que la semilla necesita sol para germinar.",
+      "fuente": "Vanderbilt University, Modeling Data: Seeds, Big Ideas",
+      "url": "https://vanderbilt.edu/modeldata/curriculum_seeds_bigideas_cfgg.htm"
+    },
+    {
+      "dato": "Regar de más",
+      "valor": "La tierra encharcada se queda sin aire y la semilla, que necesita oxígeno, no germina.",
+      "fuente": "Penn State Extension, Seed and Seedling Biology",
+      "url": "https://extension.psu.edu/seed-and-seedling-biology"
+    }
+  ],
+  "escenario": "maceta",
+  "max_errores": 5,
+  "etapas": [
+    {
+      "id": "semilla",
+      "nombre": "Semilla",
+      "sprite": "semilla",
+      "descripcion": "La semilla de frijol está dormida bajo la tierra. Adentro guarda una plantita muy pequeña y su alimento.",
+      "pregunta": "¿Qué necesita la semilla para despertar y germinar? Elige las 3 cosas.",
+      "pista_orden": "Todo empieza con la semilla: adentro lleva una plantita dormida.",
+      "opciones": [
+        {
+          "id": "agua",
+          "texto": "Agua",
+          "icono": "agua",
+          "correcta": true,
+          "retro": "¡Sí! La semilla toma agua, se hincha y despierta."
+        },
+        {
+          "id": "sol_directo",
+          "texto": "Sol directo",
+          "icono": "luz",
+          "correcta": false,
+          "retro": "Para germinar no hace falta sol: la semilla despierta a oscuras, bajo la tierra. Necesita agua, aire y una temperatura templada."
+        },
+        {
+          "id": "aire",
+          "texto": "Aire",
+          "icono": "aire",
+          "correcta": true,
+          "retro": "¡Sí! La semilla respira el aire que hay en la tierra suelta."
+        },
+        {
+          "id": "exceso_agua",
+          "texto": "Regar de más",
+          "icono": "exceso_agua",
+          "correcta": false,
+          "retro": "Con demasiada agua la tierra se queda sin aire y la semilla se pudre. Riega solo un poco."
+        },
+        {
+          "id": "temperatura",
+          "texto": "Temperatura templada",
+          "icono": "temperatura",
+          "correcta": true,
+          "retro": "¡Sí! Ni mucho frío ni mucho calor: con un clima templado la semilla despierta."
+        }
+      ]
+    },
+    {
+      "id": "raiz",
+      "nombre": "Raíz",
+      "sprite": "raiz",
+      "descripcion": "¡Lo primero que sale es la raíz! Crece hacia abajo, toma agua y sujeta a la plantita.",
+      "pregunta": "La raíz ya salió. ¿Qué necesita para seguir creciendo bajo la tierra?",
+      "pista_orden": "Después de la semilla sale la raíz, no el brote: primero la planta se sujeta y busca agua.",
+      "opciones": [
+        {
+          "id": "frio",
+          "texto": "Mucho frío",
+          "icono": "frio",
+          "correcta": false,
+          "retro": "Con mucho frío la plantita deja de crecer. Necesita una temperatura templada."
+        },
+        {
+          "id": "agua",
+          "texto": "Tierra húmeda",
+          "icono": "agua",
+          "correcta": true,
+          "retro": "¡Sí! La raíz toma el agua de la tierra húmeda."
+        },
+        {
+          "id": "exceso_agua",
+          "texto": "Tierra encharcada",
+          "icono": "exceso_agua",
+          "correcta": false,
+          "retro": "En un charco no hay aire y la raíz se pudre. La tierra debe estar húmeda, no inundada."
+        },
+        {
+          "id": "aire",
+          "texto": "Tierra suelta con aire",
+          "icono": "aire",
+          "correcta": true,
+          "retro": "¡Sí! La raíz también respira: la tierra suelta deja pasar el aire."
+        }
+      ]
+    },
+    {
+      "id": "brote",
+      "nombre": "Brote",
+      "sprite": "brote",
+      "descripcion": "El tallito empuja la tierra y sale doblado como un gancho. Con la luz se endereza y se pone verde.",
+      "pregunta": "El brote sale de la tierra. ¿Qué necesita ahora?",
+      "pista_orden": "Cuando la raíz ya sujeta a la planta, sale el brote hacia arriba, buscando la luz.",
+      "opciones": [
+        {
+          "id": "luz",
+          "texto": "Luz",
+          "icono": "luz",
+          "correcta": true,
+          "retro": "¡Ahora sí! Al salir de la tierra, la luz ayuda al brote a enderezarse y ponerse verde."
+        },
+        {
+          "id": "oscuridad",
+          "texto": "Taparlo con una caja",
+          "icono": "oscuridad",
+          "correcta": false,
+          "retro": "A oscuras el brote no se endereza ni se pone verde. Ahora que salió de la tierra, necesita luz."
+        },
+        {
+          "id": "agua",
+          "texto": "Un poco de agua",
+          "icono": "agua",
+          "correcta": true,
+          "retro": "¡Sí! La plantita sigue tomando agua por la raíz."
+        },
+        {
+          "id": "exceso_agua",
+          "texto": "Mucha agua todo el día",
+          "icono": "exceso_agua",
+          "correcta": false,
+          "retro": "Regar de más deja la tierra sin aire y pudre la raíz. Un poco de agua es suficiente."
+        }
+      ]
+    },
+    {
+      "id": "hojas",
+      "nombre": "Hojas",
+      "sprite": "hojas",
+      "descripcion": "La planta abre sus hojas verdes. Con luz, agua y aire, las hojas fabrican su alimento.",
+      "pregunta": "La planta ya tiene hojas. ¿Qué necesita para crecer fuerte? Elige las 3 cosas.",
+      "pista_orden": "Después del brote, la planta abre sus hojas para fabricar alimento con la luz.",
+      "opciones": [
+        {
+          "id": "agua",
+          "texto": "Agua",
+          "icono": "agua",
+          "correcta": true,
+          "retro": "¡Sí! La raíz lleva el agua hasta las hojas."
+        },
+        {
+          "id": "oscuridad",
+          "texto": "Guardarla en un armario",
+          "icono": "oscuridad",
+          "correcta": false,
+          "retro": "Sin luz las hojas no pueden fabricar alimento y la planta se debilita."
+        },
+        {
+          "id": "luz",
+          "texto": "Luz del sol",
+          "icono": "luz",
+          "correcta": true,
+          "retro": "¡Sí! Con la luz del sol las hojas fabrican el alimento de la planta."
+        },
+        {
+          "id": "aire",
+          "texto": "Aire",
+          "icono": "aire",
+          "correcta": true,
+          "retro": "¡Sí! Las hojas toman del aire lo que necesitan para fabricar alimento."
+        },
+        {
+          "id": "exceso_agua",
+          "texto": "Regar de más",
+          "icono": "exceso_agua",
+          "correcta": false,
+          "retro": "Con demasiada agua las raíces se quedan sin aire y se pudren."
+        }
+      ]
+    },
+    {
+      "id": "flor",
+      "nombre": "Flor",
+      "sprite": "flor",
+      "descripcion": "La planta ya es grande y le salen flores. De cada flor puede nacer una vaina.",
+      "pregunta": "¡Salieron flores! ¿Qué necesita la planta para formar vainas?",
+      "pista_orden": "Cuando la planta ya tiene hojas y está grande, le salen las flores.",
+      "opciones": [
+        {
+          "id": "sin_agua",
+          "texto": "Dejarla sin agua",
+          "icono": "sin_agua",
+          "correcta": false,
+          "retro": "Sin agua la planta se marchita y las flores se caen."
+        },
+        {
+          "id": "luz",
+          "texto": "Luz del sol",
+          "icono": "luz",
+          "correcta": true,
+          "retro": "¡Sí! La planta sigue fabricando alimento con la luz para formar sus vainas."
+        },
+        {
+          "id": "arrancar",
+          "texto": "Arrancar las flores",
+          "icono": "cortar",
+          "correcta": false,
+          "retro": "De cada flor nace una vaina: si arrancas las flores, no habrá vainas."
+        },
+        {
+          "id": "agua",
+          "texto": "Agua",
+          "icono": "agua",
+          "correcta": true,
+          "retro": "¡Sí! Con agua la planta mantiene sus flores y forma las vainas."
+        }
+      ]
+    },
+    {
+      "id": "vaina",
+      "nombre": "Vaina",
+      "sprite": "vaina",
+      "descripcion": "Las vainas crecen, se llenan y al final se secan. ¡Ya maduraron!",
+      "pregunta": "La vaina maduró y se secó. ¿Qué hay adentro?",
+      "pista_orden": "La vaina va al final: nace de la flor y guarda las semillas nuevas.",
+      "opciones": [
+        {
+          "id": "raices",
+          "texto": "Raíces",
+          "icono": "raiz",
+          "correcta": false,
+          "retro": "Las raíces están bajo la tierra. Dentro de la vaina hay semillas."
+        },
+        {
+          "id": "semillas_nuevas",
+          "texto": "Semillas nuevas",
+          "icono": "semillas",
+          "correcta": true,
+          "retro": "¡Sí! Dentro de la vaina hay frijoles nuevos. Cada uno puede empezar el ciclo otra vez."
+        },
+        {
+          "id": "nada",
+          "texto": "Nada, está vacía",
+          "icono": "nada",
+          "correcta": false,
+          "retro": "No está vacía: la vaina guarda las semillas nuevas de la planta."
+        }
+      ]
+    }
+  ],
+  "orden_correcto": [
+    "semilla",
+    "raiz",
+    "brote",
+    "hojas",
+    "flor",
+    "vaina"
+  ],
+  "sprite_final": "semillas_nuevas",
+  "semilla_azar": 7,
+  "textos": {
+    "titulo_cuidar": "Cuida tu frijol",
+    "titulo_ordenar": "Ordena la vida del frijol",
+    "instruccion_ordenar": "Toca la etapa que va ahora, de la primera a la última."
+  }
+}

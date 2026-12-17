@@ -1,0 +1,10 @@
+node_modules/
+salidas/
+.env
+*.clave.json
+.firebase/
+public/juegos/*
+!public/juegos/.gitkeep
+.vercel
+.env*
+!.env.example

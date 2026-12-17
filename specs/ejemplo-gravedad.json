@@ -1,0 +1,72 @@
+{
+  "mecanica": "suelta_y_acierta",
+  "titulo": "Suelta y acierta: la gravedad",
+  "grado": "4.º de primaria",
+  "objetivo": "Descubrir que, sin aire, los objetos pesados y los livianos caen igual de rápido, y que con menos gravedad las cosas tardan más en caer.",
+  "instrucciones": "Primero adivina qué objeto toca antes el suelo. Después suelta la caja en el momento justo para que caiga dentro del carrito. Usa la tecla Espacio o toca la pantalla.",
+  "mensajes": {
+    "victoria": "¡Lo lograste! Ya sabes que la gravedad hace caer igual a los objetos pesados y a los livianos, y que en la Luna todo cae más despacio.",
+    "derrota": "Esta vez no se pudo, pero ya viste cuánto tarda la caja en caer. ¡Vuelve a intentarlo!"
+  },
+  "arte": {
+    "paleta": { "fondo": "#e8f4ff", "primario": "#2f5fd0", "acento": "#ffc93c", "texto": "#1d2433" },
+    "sprites": {
+      "caja": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><rect x=\"6\" y=\"6\" width=\"88\" height=\"88\" rx=\"8\" fill=\"#d9963f\" stroke=\"#7a4a12\" stroke-width=\"6\"/><path d=\"M10 36h80M10 64h80\" stroke=\"#7a4a12\" stroke-width=\"5\"/><rect x=\"38\" y=\"40\" width=\"24\" height=\"20\" rx=\"3\" fill=\"#fff3d6\" stroke=\"#7a4a12\" stroke-width=\"3\"/></svg>",
+      "carrito": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 250 100\"><path d=\"M8 6h234l-14 54H22z\" fill=\"#e5484d\" stroke=\"#8c1d22\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M30 30h190\" stroke=\"#ffb3b5\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"62\" cy=\"76\" r=\"20\" fill=\"#1d2433\"/><circle cx=\"62\" cy=\"76\" r=\"8\" fill=\"#cbd2e0\"/><circle cx=\"188\" cy=\"76\" r=\"20\" fill=\"#1d2433\"/><circle cx=\"188\" cy=\"76\" r=\"8\" fill=\"#cbd2e0\"/></svg>",
+      "objeto_a": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><rect x=\"44\" y=\"30\" width=\"12\" height=\"64\" rx=\"5\" fill=\"#b9793a\" stroke=\"#6b4217\" stroke-width=\"4\"/><rect x=\"14\" y=\"8\" width=\"72\" height=\"30\" rx=\"6\" fill=\"#aeb6c4\" stroke=\"#4b5565\" stroke-width=\"5\"/><rect x=\"22\" y=\"14\" width=\"30\" height=\"7\" rx=\"3\" fill=\"#e4e8ef\"/></svg>",
+      "objeto_b": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M22 90C20 52 38 16 76 8c8 34-10 66-46 76z\" fill=\"#f4f7ff\" stroke=\"#6c7fb5\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M16 94C30 64 48 38 72 14\" stroke=\"#6c7fb5\" stroke-width=\"5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M40 60l-14-4M52 44l-14-6M62 32l-12-8\" stroke=\"#9fb0dd\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>"
+    }
+  },
+  "fuentes": [
+    { "dato": "Gravedad en la superficie de la Tierra", "valor": "9,80 m/s²", "fuente": "NASA, Moon Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html" },
+    { "dato": "Gravedad en la superficie de la Luna", "valor": "1,62 m/s²", "fuente": "NASA, Moon Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html" },
+    { "dato": "Sin aire, todos los objetos caen con la misma aceleración, pesen lo que pesen", "valor": "misma aceleración", "fuente": "OpenStax, University Physics Volume 1, sección 3.5", "url": "https://openstax.org/books/university-physics-volume-1/pages/3-5-free-fall" },
+    { "dato": "En la misión Apolo 15, un martillo y una pluma soltados en la Luna llegaron al suelo a la vez", "valor": "martillo de 1,32 kg y pluma de 0,03 kg", "fuente": "NASA, The Apollo 15 Hammer-Feather Drop", "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html" }
+  ],
+  "px_por_metro": 40,
+  "prediccion": {
+    "mundo": "Luna",
+    "g": 1.62,
+    "altura_m": 7,
+    "pregunta": "En la Luna no hay aire. Si sueltas un martillo y una pluma al mismo tiempo, ¿cuál toca primero el suelo?",
+    "objeto_a_nombre": "El martillo",
+    "objeto_a_masa_kg": 1.32,
+    "objeto_b_nombre": "La pluma",
+    "objeto_b_masa_kg": 0.03,
+    "explicacion_acierto": "¡Así es! Sin aire, el martillo y la pluma caen igual de rápido, aunque el martillo pese mucho más. Un astronauta lo comprobó en la Luna.",
+    "explicacion_error": "¡Sorpresa! Sin aire, el peso no cambia el tiempo de caída: los dos tardan lo mismo. Cambia tu predicción y compruébalo."
+  },
+  "niveles": [
+    {
+      "mundo": "Tierra",
+      "g": 9.8,
+      "altura_m": 7,
+      "caja_x_m": 17,
+      "carrito_x_inicial_m": 2,
+      "carrito_velocidad_ms": 4,
+      "masa_caja_kg": 2,
+      "intentos": 5,
+      "aciertos_necesarios": 3,
+      "texto": "Estás en la Tierra. El carrito avanza hacia la derecha. Suelta la caja antes de que el carrito llegue, para que caiga dentro.",
+      "pista": "En la Tierra la caja tarda un poco más de 1 segundo en caer."
+    },
+    {
+      "mundo": "Luna",
+      "g": 1.62,
+      "altura_m": 7,
+      "caja_x_m": 18,
+      "carrito_x_inicial_m": 2,
+      "carrito_velocidad_ms": 3,
+      "masa_caja_kg": 2,
+      "intentos": 5,
+      "aciertos_necesarios": 3,
+      "texto": "Ahora estás en la Luna. Aquí la gravedad es más débil y la caja cae más despacio. ¿Cuándo tendrás que soltarla?",
+      "pista": "En la Luna la caja tarda casi 3 segundos en caer: suéltala mucho antes."
+    }
+  ],
+  "retroalimentacion": {
+    "acierto": "¡Buena entrega!",
+    "pronto": "La soltaste demasiado pronto: el carrito todavía no llegaba.",
+    "tarde": "La soltaste demasiado tarde: el carrito ya había pasado."
+  }
+}

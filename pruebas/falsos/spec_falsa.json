@@ -1,0 +1,17 @@
+{
+  "mecanica": "falsa_pulsa_y_avanza",
+  "titulo": "Juego falso de prueba",
+  "grado": "3.º de primaria",
+  "objetivo": "Comprobar que las herramientas funcionan.",
+  "instrucciones": "Pulsa Espacio o toca el botón verde cinco veces.",
+  "mensajes": { "victoria": "¡Lo lograste!", "derrota": "Inténtalo otra vez." },
+  "arte": {
+    "paleta": { "fondo": "#102030", "primario": "#ffcc00", "acento": "#33cc88", "texto": "#ffffff" },
+    "sprites": {
+      "jugador": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"32\" r=\"28\" fill=\"#ffcc00\"/><rect x=\"20\" y=\"40\" width=\"24\" height=\"6\" fill=\"#333\"/></svg>"
+    }
+  },
+  "fuentes": [ { "dato": "Dato de prueba", "valor": "5", "fuente": "Prueba interna", "url": "https://example.org/prueba" } ],
+  "metas": 5,
+  "enfriamiento": 30
+}

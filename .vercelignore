@@ -1,0 +1,8 @@
+.env*
+.firebase/
+*.clave.json
+salidas/
+public/juegos/
+pruebas/
+docs/
+node_modules/

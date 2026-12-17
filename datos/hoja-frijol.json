@@ -1,0 +1,90 @@
+{
+  "tema": "frijol",
+  "especie": "Phaseolus vulgaris (frijol común)",
+  "nota": "Hoja de datos del ciclo de vida del frijol para 2.º–3.º de primaria. La usa la mecánica «cuida_y_ordena» en validar() y verificar() cuando la spec declara tema «frijol».",
+  "hechos": [
+    {
+      "id": "requisitos_germinacion",
+      "dato": "Qué necesita una semilla para germinar",
+      "valor": "Agua, oxígeno (aire) y una temperatura adecuada. La luz del sol no figura entre los requisitos.",
+      "cita": "Requirements: proper temperature; Water is always needed to allow vigorous metabolism to begin; oxygen.",
+      "fuente": "Kimball, Biology (LibreTexts), 16.4B Germination of Seeds",
+      "url": "https://bio.libretexts.org/Bookshelves/Introductory_and_General_Biology/Biology_(Kimball)/16:_The_Anatomy_and_Physiology_of_Plants/16.04:_Plant_Development_-_Fundamentals/16.4B:_Germination_of_Seeds",
+      "verificado": true
+    },
+    {
+      "id": "raiz_primero",
+      "dato": "Qué sale primero de la semilla",
+      "valor": "La raíz primaria sale primero, cuando la semilla todavía está enterrada.",
+      "cita": "The primary root emerges through the seed coats while the seed is still buried in the soil.",
+      "fuente": "Kimball, Biology (LibreTexts), 16.4B Germination of Seeds",
+      "url": "https://bio.libretexts.org/Bookshelves/Introductory_and_General_Biology/Biology_(Kimball)/16:_The_Anatomy_and_Physiology_of_Plants/16.04:_Plant_Development_-_Fundamentals/16.4B:_Germination_of_Seeds",
+      "verificado": true
+    },
+    {
+      "id": "luz_al_emerger",
+      "dato": "Cuándo importa la luz",
+      "valor": "Cuando el brote (gancho del hipocótilo) sale del suelo: la luz hace que se enderece. Después los cotiledones se ponen verdes y fabrican alimento.",
+      "cita": "Once the hypocotyl arch emerges from the soil, it straightens out. This response is triggered by light.",
+      "fuente": "Kimball, Biology (LibreTexts), 16.4B Germination of Seeds",
+      "url": "https://bio.libretexts.org/Bookshelves/Introductory_and_General_Biology/Biology_(Kimball)/16:_The_Anatomy_and_Physiology_of_Plants/16.04:_Plant_Development_-_Fundamentals/16.4B:_Germination_of_Seeds",
+      "verificado": true
+    },
+    {
+      "id": "idea_erronea_sol",
+      "dato": "Idea errónea frecuente en primaria",
+      "valor": "Muchos niños están seguros de que las semillas no crecen a oscuras porque necesitan sol.",
+      "cita": "many are sure that seeds will not grow in the dark because they need sunlight.",
+      "fuente": "Vanderbilt University, Modeling Data: Seeds, Big Ideas",
+      "url": "https://vanderbilt.edu/modeldata/curriculum_seeds_bigideas_cfgg.htm",
+      "verificado": true
+    },
+    {
+      "id": "orden_etapas",
+      "dato": "Orden de las etapas del frijol (escala fenológica del CIAT)",
+      "valor": "V0 germinación → V1 emergencia → V2 hojas primarias → V3 primera hoja trifoliada → V4 tercera hoja trifoliada → R5 prefloración → R6 floración → R7 formación de vainas → R8 llenado de vainas → R9 maduración. Simplificado en el juego: semilla → raíz → brote → hojas → flor → vaina.",
+      "fuente": "CIAT, Etapas de desarrollo de la planta de frijol común (registro en AGRIS, FAO)",
+      "url": "https://agris.fao.org/search/es/records/67235e9d8aa2fad1ce46e8fb",
+      "verificado": false,
+      "nota": "URL tomada de la síntesis del proyecto; la lista de etapas V0–R9 es la de la escala del CIAT y no se volvió a leer en esta sesión."
+    },
+    {
+      "id": "exceso_riego",
+      "dato": "Qué pasa si se riega de más",
+      "valor": "El suelo encharcado se queda sin aire: como la semilla necesita oxígeno, no germina y puede pudrirse.",
+      "fuente": "Kimball, Biology (LibreTexts), 16.4B Germination of Seeds (requisito de oxígeno); Penn State Extension, Seed and Seedling Biology",
+      "url": "https://extension.psu.edu/seed-and-seedling-biology",
+      "verificado": false,
+      "nota": "El requisito de oxígeno está verificado en Kimball. La frase de Penn State sobre riego excesivo y semillas que se asfixian no se pudo leer de forma literal (la página llegó truncada); «se pudre» es una simplificación para primaria."
+    }
+  ],
+  "factores": {
+    "exceso_agua": ["regar de mas", "demasiada agua", "mucha agua", "exceso", "encharc", "inund"],
+    "sin_agua": ["sin agua", "sequia", "no regar", "dejar de regar"],
+    "oscuridad": ["oscur", "sin luz", "armario", "tapar"],
+    "frio": [" frio", "hielo", "helad", "congel", "refriger"],
+    "luz": [" luz ", " sol ", "luz del sol", "soleado"],
+    "temperatura": ["templad", "temperatura", "tibi"],
+    "aire": [" aire", "oxigeno"],
+    "agua": [" agua", "humed", "regar", "riego"]
+  },
+  "prioridad_factores": ["exceso_agua", "sin_agua", "oscuridad", "frio", "luz", "temperatura", "aire", "agua"],
+  "etapa_germinacion": "semilla",
+  "requisitos_germinacion": ["agua", "aire", "temperatura"],
+  "orden": ["semilla", "raiz", "brote", "hojas", "flor", "vaina"],
+  "etapas": [
+    { "id": "semilla", "nombre": "Semilla", "escala_ciat": "V0 (germinación)", "germinacion": true, "emergida": false,
+      "necesita": ["agua", "aire", "temperatura"], "no_necesita": ["luz", "exceso_agua", "sin_agua", "frio"] },
+    { "id": "raiz", "nombre": "Raíz", "escala_ciat": "V0 (sale la raíz primaria)", "germinacion": true, "emergida": false,
+      "necesita": ["agua", "aire", "temperatura"], "no_necesita": ["luz", "exceso_agua", "sin_agua", "frio"] },
+    { "id": "brote", "nombre": "Brote", "escala_ciat": "V1 (emergencia)", "germinacion": false, "emergida": true,
+      "necesita": ["luz", "agua", "aire", "temperatura"], "no_necesita": ["oscuridad", "exceso_agua", "sin_agua", "frio"] },
+    { "id": "hojas", "nombre": "Hojas", "escala_ciat": "V2–V4 (hojas primarias y trifoliadas)", "germinacion": false, "emergida": true,
+      "necesita": ["luz", "agua", "aire", "temperatura"], "no_necesita": ["oscuridad", "exceso_agua", "sin_agua", "frio"] },
+    { "id": "flor", "nombre": "Flor", "escala_ciat": "R5–R6 (prefloración y floración)", "germinacion": false, "emergida": true,
+      "necesita": ["luz", "agua", "aire", "temperatura"], "no_necesita": ["oscuridad", "exceso_agua", "sin_agua", "frio"] },
+    { "id": "vaina", "nombre": "Vaina", "escala_ciat": "R7–R9 (formación, llenado y maduración de vainas)", "germinacion": false, "emergida": true,
+      "necesita": ["luz", "agua", "aire", "temperatura"], "no_necesita": ["oscuridad", "exceso_agua", "sin_agua", "frio"],
+      "contiene": "semillas nuevas" }
+  ]
+}

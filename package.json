@@ -1,0 +1,20 @@
+{
+  "name": "tiza",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agentes que configuran, juegan, miden y corrigen un motor fijo de minijuegos educativos",
+  "scripts": {
+    "servidor": "node src/servidor.js",
+    "crear": "node src/agentes/bucle.js",
+    "simular": "node src/herramientas/simular_partida.js",
+    "probar": "node src/herramientas/probar_juego.js",
+    "empaquetar": "node src/herramientas/empaquetar.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "planck": "^1.5.1",
+    "playwright": "^1.66.0",
+    "qrcode": "^1.5.4"
+  }
+}
