@@ -484,7 +484,10 @@
 
   let demo = false;
   let recientes = [];
-  try { recientes = JSON.parse(sessionStorage.getItem('tiza:pedidos') || '[]'); } catch {}
+  try {
+    const guardados = JSON.parse(sessionStorage.getItem('tiza:pedidos') || '[]');
+    if (Array.isArray(guardados)) recientes = guardados.filter(esObjeto);
+  } catch {}
 
   async function pedirJson(ruta, opciones) {
     const r = await fetch(ruta, Object.assign({ headers: { 'Accept': 'application/json' }, cache: 'no-store' }, opciones || {}));
@@ -501,20 +504,21 @@
     return cuerpo;
   }
 
-  // Cabecera: proveedor/modelo y dónde se publica.
+  // El detalle del servicio se muestra en la ayuda. Un fallo también se avisa en la portada.
   async function cargarEstado() {
     const caja = $('#estado-servidor'), texto = $('#estado-servidor-texto');
     try {
       const s = await pedirJson('/api/estado');
-      if (s.demo && !demo) {
-        demo = true;
-        $('.bajada').textContent = 'Prueba la gravedad o el ciclo de vida del frijol. Esta demo usa dos juegos de ejemplo sin IA y los prueba en vivo antes de entregarlos.';
-        document.querySelectorAll('.ejemplo').forEach(b => { b.hidden = !/gravedad|frijol/i.test(b.dataset.pedido); });
-        $('#titulo-historial').textContent = 'Últimos pedidos en esta pestaña';
-      }
+      $('#sin-conexion').hidden = true;
+      demo = !!s.demo;
+      $('#otros-ejemplos').hidden = demo;
+      $('#guia-temas').textContent = demo
+        ? 'Elige el ciclo del frijol o la gravedad. El grado que elijas aparecerá en la portada del juego.'
+        : 'Escribe qué quieres enseñar o usa uno de los ejemplos. Puedes cambiar el grado antes de crear el juego.';
+      $('#alcance-historial').textContent = demo ? 'Últimos tres juegos de esta pestaña' : 'Juegos de este servidor';
       const partes = [];
       caja.className = 'estado-servidor';
-      if (s.proveedor === 'simulado' || s.simulado === true) { caja.classList.add('simulado'); partes.push('Modo simulado, sin modelo'); }
+      if (s.proveedor === 'simulado' || s.simulado === true) { caja.classList.add('simulado'); partes.push('Modo de ejemplo'); }
       else {
         caja.classList.add('bien');
         const pm = [s.proveedor, s.modelo].filter((x) => typeof x === 'string' && x).join(' · ');
@@ -524,9 +528,9 @@
       else if (s.publicacion === 'local') partes.push('publicación local');
       else if (s.publicacion === 'vercel') partes.push('Vercel');
       else if (typeof s.publicacion === 'string' && s.publicacion) partes.push('publicación: ' + s.publicacion);
-      texto.textContent = demo ? 'Demo sin IA · Vercel' : partes.join(' · ') || 'Servidor en línea';
-      caja.title = 'Datos de /api/estado';
+      texto.textContent = demo ? 'Demo en línea · Dos juegos disponibles' : partes.join(' · ') || 'Servidor en línea';
     } catch (e) {
+      $('#sin-conexion').hidden = false;
       caja.className = 'estado-servidor caido';
       texto.textContent = 'Sin conexión con el servidor';
     }
@@ -546,7 +550,7 @@
       const r = demo ? recientes : await pedirJson('/api/pedidos');
       const lista = Array.isArray(r) ? r : (r && Array.isArray(r.pedidos) ? r.pedidos : []);
       cont.replaceChildren();
-      if (!lista.length) { cont.appendChild(el('p', { clase: 'vacio', texto: 'Todavía no hay pedidos. El primero aparecerá aquí.' })); return; }
+      if (!lista.length) { cont.appendChild(el('p', { clase: 'vacio', texto: 'Los juegos que crees aparecerán aquí.' })); return; }
       for (const p of lista) {
         if (!esObjeto(p) || p.id === undefined) continue;
         const [cls, rot] = chipEstado(p.estado);
@@ -628,19 +632,24 @@
 
     const principal = el('div', { clase: 'resultado-principal' });
     const chips = el('div', { clase: 'fila-chips' }, el('span', { clase: 'chip verde', texto: 'Juego listo' }));
-    if (typeof r.mecanica === 'string' && r.mecanica) chips.appendChild(el('span', { clase: 'chip', texto: 'Mecánica: ' + r.mecanica }));
+    const mecanicas = { cuida_y_ordena: 'Cuida y ordena', suelta_y_acierta: 'Suelta y acierta' };
+    if (Object.hasOwn(mecanicas, r.mecanica)) chips.appendChild(el('span', { clase: 'chip', texto: mecanicas[r.mecanica] }));
     if (r.respaldo === true) chips.appendChild(el('span', { clase: 'chip ambar', texto: 'Juego de respaldo' }));
     principal.appendChild(chips);
     principal.appendChild(el('h2', { texto: typeof r.titulo === 'string' && r.titulo ? r.titulo : 'Tu juego está listo' }));
 
-    if (typeof r.nota === 'string' && r.nota) principal.appendChild(el('p', { clase: 'aviso ' + (r.respaldo === true ? 'aviso-alerta' : ''), texto: r.nota }));
+    if (typeof r.nota === 'string' && r.nota) {
+      const nota = r.nota.replace('Hecho en modo simulado (sin modelo): el juego sale de la spec de ejemplo y nadie revisó el contenido.',
+        'Esta actividad usa una plantilla de ejemplo. Revisa el contenido antes de llevarla a clase.');
+      principal.appendChild(el('p', { clase: 'aviso ' + (r.respaldo === true ? 'aviso-alerta' : ''), texto: nota }));
+    }
 
     const acciones = el('div', { clase: 'resultado-acciones' });
     const uJugar = urlSegura(r.url_jugar), uBajar = urlSegura(r.url_descarga);
     if (uJugar) acciones.appendChild(el('a', { clase: 'boton boton-principal boton-grande', attrs: { href: uJugar, target: '_blank', rel: 'noopener noreferrer', id: 'btn-jugar-resultado' } }, icono('jugar', true), 'Jugar'));
     if (uBajar) acciones.appendChild(el('a', { clase: 'boton boton-grande', attrs: { href: uBajar, download: '', id: 'btn-descargar-resultado' } }, icono('bajar'), 'Descargar'));
     if (acciones.childNodes.length) principal.appendChild(acciones);
-    principal.appendChild(el('p', { clase: 'resultado-nota', texto: 'El archivo descargado funciona sin internet en computadoras: ábrelo con doble clic. El enlace y el código QR son para celulares.' }));
+    principal.appendChild(el('p', { clase: 'resultado-nota', texto: 'Abre el archivo descargado en una computadora para jugar sin internet. En el celular, usa el enlace o el código QR.' }));
 
     const cifras = el('div', { clase: 'cifras' });
     const cifra = (valor, rotulo) => cifras.appendChild(el('div', { clase: 'cifra' }, el('b', { texto: valor }), el('span', { texto: rotulo })));
@@ -648,7 +657,7 @@
     if (typeof r.intentos === 'number') cifra(NUM.format(r.intentos), r.intentos === 1 ? 'intento' : 'intentos');
     const pruebas = esObjeto(r.informe) && Array.isArray(r.informe.pruebas) ? r.informe.pruebas.filter(esPrueba) : [];
     if (pruebas.length) cifra(pruebas.filter((p) => p.pasa).length + ' de ' + pruebas.length, 'pruebas en verde');
-    if (esObjeto(r.uso)) {
+    if (esObjeto(r.uso) && !r.simulado) {
       const ent = typeof r.uso.entrada === 'number' ? r.uso.entrada : null, sal = typeof r.uso.salida === 'number' ? r.uso.salida : null;
       if (ent !== null || sal !== null) cifra(NUM.format((ent || 0) + (sal || 0)), 'tokens del modelo');
     }
@@ -695,7 +704,7 @@
     const textoUltimo = ultimo && typeof ultimo.texto_docente === 'string' ? ultimo.texto_docente : '';
     grande.className = 'estado-grande' + (pedido.estado === 'en_curso' ? ' activo' : pedido.estado === 'listo' ? ' listo' : pedido.estado === 'error' ? ' error' : '');
     const etapaActual = ultimo ? String(ultimo.etapa || '') : '';
-    if (pedido.estado === 'en_curso') grande.textContent = ETAPA_DOCENTE[etapaActual] || textoUltimo || 'Los agentes recibieron tu pedido…';
+    if (pedido.estado === 'en_curso') grande.textContent = ETAPA_DOCENTE[etapaActual] || textoUltimo || 'Preparando tu juego…';
     else if (pedido.estado === 'error') grande.textContent = ETAPA_DOCENTE.error;
     else if (pedido.estado === 'listo') grande.textContent = ETAPA_DOCENTE.listo;
     else grande.textContent = textoUltimo;
@@ -709,7 +718,10 @@
     }
     const habia = !$('#resultado').hidden;
     pintarResultado(pedido);
-    if (!habia && !$('#resultado').hidden && E.sigueEnVivo) $('#resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!habia && !$('#resultado').hidden && E.sigueEnVivo && !$('dialog[open]')) {
+      const suave = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+      $('#resultado').scrollIntoView({ behavior: suave ? 'smooth' : 'instant', block: 'start' });
+    }
   }
 
   function detenerSondeo() {
@@ -728,12 +740,15 @@
     $('#estado-grande').textContent = ''; $('#conteo-eventos').textContent = '';
   }
   function mostrarInicio() {
+    $('dialog[open]')?.close();
     limpiarTrabajo();
     E.id = null;
     $('#trabajo').hidden = true; $('#inicio').hidden = false;
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     cargarHistorial();
-    $('#pedido').focus();
+    document.title = tituloInicio;
+    $('#pedido').focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
   }
 
   async function sondear(gen) {
@@ -767,8 +782,8 @@
 
   // En Vercel cada POST transmite el trabajo completo. Otra instancia no necesita
   // acceder al disco de esta petición ni al historial de otros visitantes.
-  async function recibirDemo(flujo, pedido, gen) {
-    const p = { id: E.id, pedido, estado: 'en_curso', eventos: [] };
+  async function recibirDemo(flujo, pedido, gen, id = E.id) {
+    const p = { id, pedido, estado: 'en_curso', eventos: [] };
     let pendiente = '';
     const lector = flujo.pipeThrough(new TextDecoderStream()).getReader();
     try {
@@ -802,13 +817,16 @@
   }
 
   function abrirPedido(id, enVivo, textoPedido, flujo) {
+    $('dialog[open]')?.close();
     limpiarTrabajo();
     E.id = id; E.sigueEnVivo = !!enVivo;
     $('#inicio').hidden = true; $('#trabajo').hidden = false;
+    document.title = 'Tu pedido · Tiza';
+    $('#titulo-pedido').focus({ preventScroll: true });
     $('#pedido-texto').textContent = textoPedido ? '«' + textoPedido + '»' : '';
     $('#pedido-estado').className = 'chip'; $('#pedido-estado').textContent = 'Cargando…';
     $('#estado-grande').className = 'estado-grande activo';
-    $('#estado-grande').textContent = enVivo ? 'Los agentes recibieron tu pedido…' : 'Cargando el pedido…';
+    $('#estado-grande').textContent = enVivo ? 'Preparando tu juego…' : 'Cargando el pedido…';
     $('#registro').append(el('div', { clase: 'esqueleto' }), el('div', { clase: 'esqueleto' }), el('div', { clase: 'esqueleto' }));
     if (location.hash !== '#pedido=' + id) history.replaceState(null, '', '#pedido=' + encodeURIComponent(id));
     if (enVivo) {
@@ -827,21 +845,82 @@
     } else sondear(E.generacion);
   }
 
+  const tituloInicio = document.title;
+  const campo = $('#pedido');
+  const grado = $('#grado');
+  const errorEnvio = $('#error-envio');
+  let gradoElegido = false;
+
+  // Un grado explícito en el pedido y el selector representan el mismo dato.
+  const ordinales = { primer: 1, primero: 1, segundo: 2, tercer: 3, tercero: 3, cuarto: 4, quinto: 5, sexto: 6 };
+  const patronGrado = /\b([1-6]|primero?|segundo|tercero?|cuarto|quinto|sexto)(?:\.?\s*(?:º|°|er\b|ro\b|do\b|to\b|vo\b|mo\b|o\b)|(?=\s*(?:grado|(?:de\s+)?(?:primaria|secundaria))\b))(?:\s*grado\b)?(?:\s*(?:de\s+)?(primaria|secundaria)\b)?/i;
+
+  function gradoEscrito(texto) {
+    const m = texto.match(patronGrado);
+    if (!m) return null;
+    const numero = ordinales[m[1].toLowerCase()] || Number(m[1]);
+    return { numero, nivel: (m[2] || 'primaria').toLowerCase() };
+  }
+
+  function actualizarGrado() {
+    errorEnvio.hidden = true;
+    campo.removeAttribute('aria-invalid');
+    const escrito = gradoEscrito(campo.value);
+    const secundaria = grado.querySelector('[data-secundaria]');
+    if (escrito?.nivel === 'secundaria') {
+      const etiqueta = escrito.numero + '.º de secundaria';
+      if (secundaria) secundaria.remove();
+      const opcion = new Option(etiqueta, 'secundaria', false, true);
+      opcion.dataset.secundaria = '';
+      grado.add(opcion);
+    } else {
+      secundaria?.remove();
+      if (escrito) grado.value = escrito.numero;
+    }
+  }
+
+  function prepararPedido(texto) {
+    const etiqueta = grado.selectedOptions[0].textContent;
+    if (gradoEscrito(texto)) return texto.replace(patronGrado, etiqueta);
+    return texto.replace(/\.$/, '') + ' para ' + etiqueta;
+  }
+
+  function mostrarError(mensaje) {
+    errorEnvio.textContent = mensaje;
+    errorEnvio.hidden = false;
+    campo.setAttribute('aria-invalid', 'true');
+    campo.focus();
+  }
+
   async function enviar(evento) {
     evento.preventDefault();
-    const campo = $('#pedido'), boton = $('#btn-enviar'), error = $('#error-envio');
-    const pedido = campo.value.trim();
-    error.hidden = true;
-    if (!pedido) { error.textContent = 'Escribe qué quieres enseñar y a qué grado.'; error.hidden = false; campo.focus(); return; }
+    const boton = $('#btn-enviar');
+    if (boton.disabled) return;
+    const tema = campo.value.trim();
+    if (!tema) return mostrarError('Escribe qué quieres enseñar o elige un ejemplo.');
+    actualizarGrado();
+    const pedido = prepararPedido(tema);
+    if (pedido.length > campo.maxLength) {
+      const sobran = pedido.length - campo.maxLength;
+      return mostrarError('Para incluir el grado, acorta tu pedido en ' + sobran + (sobran === 1 ? ' carácter.' : ' caracteres.'));
+    }
+    const generacion = E.generacion;
     boton.disabled = true; $('#btn-enviar-texto').textContent = 'Enviando…';
     try {
       const r = await pedirJson('/api/pedidos', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ pedido }) });
       if (!r || r.id === undefined || r.id === null) throw new Error('El servidor no devolvió el identificador del pedido');
+      if (generacion !== E.generacion) {
+        if (r.flujo) recibirDemo(r.flujo, pedido, generacion, String(r.id));
+        return;
+      }
       campo.value = '';
+      actualizarGrado();
       abrirPedido(String(r.id), true, pedido, r.flujo);
     } catch (e) {
-      error.textContent = 'No se pudo enviar el pedido. ' + (e instanceof TypeError ? 'No hay conexión con el servidor.' : e.message);
-      error.hidden = false;
+      if (generacion !== E.generacion) return;
+      if (e.estado === 422 || e.estado === 400) return mostrarError(e.message);
+      errorEnvio.textContent = 'No se pudo enviar el pedido. ' + (e instanceof TypeError ? 'Comprueba tu conexión e inténtalo de nuevo.' : e.message);
+      errorEnvio.hidden = false;
     } finally {
       boton.disabled = false; $('#btn-enviar-texto').textContent = 'Crear juego';
     }
@@ -849,13 +928,45 @@
 
   // ───────── arranque ─────────
   $('#form-pedido').addEventListener('submit', enviar);
-  $('#pedido').addEventListener('keydown', (e) => {
+  campo.addEventListener('input', actualizarGrado);
+  grado.addEventListener('change', () => {
+    gradoElegido = true;
+    campo.value = campo.value.replace(patronGrado, grado.selectedOptions[0].textContent);
+    actualizarGrado();
+  });
+  campo.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#form-pedido').requestSubmit(); }
   });
   document.querySelectorAll('.ejemplo').forEach((b) => b.addEventListener('click', () => {
-    const campo = $('#pedido'); campo.value = b.dataset.pedido; campo.focus();
+    $('#como-funciona').close();
+    if (!gradoElegido || grado.value === 'secundaria') grado.value = b.dataset.grado;
+    campo.value = b.dataset.pedido;
+    actualizarGrado();
+    campo.focus({ preventScroll: true });
     campo.setSelectionRange(campo.value.length, campo.value.length);
   }));
+  document.querySelectorAll('[data-ejemplo]').forEach(b => {
+    b.addEventListener('click', () => document.getElementById(b.dataset.ejemplo).click());
+  });
+  document.querySelectorAll('.cabecera [aria-controls]').forEach(b => {
+    b.addEventListener('click', () => {
+      const dialogo = document.getElementById(b.getAttribute('aria-controls'));
+      if (dialogo.id === 'historial') cargarHistorial();
+      dialogo.showModal();
+    });
+  });
+  document.querySelectorAll('dialog').forEach(dialogo => {
+    dialogo.querySelector('[data-cerrar]').addEventListener('click', () => dialogo.close());
+    dialogo.addEventListener('click', e => {
+      if (e.target !== dialogo) return;
+      const r = dialogo.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialogo.close();
+    });
+  });
+  $('.saltar').addEventListener('click', e => {
+    e.preventDefault();
+    ($('#inicio').hidden ? $('#titulo-pedido') : campo).focus();
+  });
   $('#btn-nuevo').addEventListener('click', mostrarInicio);
   $('#btn-recargar-historial').addEventListener('click', cargarHistorial);
   window.addEventListener('hashchange', () => {
