@@ -1,0 +1,14 @@
+{
+  "id": "suelta_y_acierta",
+  "version": "1.0.0",
+  "engineVersion": "1.x",
+  "dependencies": [
+    "planck"
+  ],
+  "capabilities": [
+    "replay",
+    "simulation",
+    "canvas2d"
+  ],
+  "defaultSeed": null
+}

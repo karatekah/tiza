@@ -43,8 +43,8 @@ function ejemplos() {
 }
 
 // Spec de ejemplo cuya propiedad `mecanica` coincide. → {archivo, tema, spec} | null
-function ejemploDe(nombreMecanica) {
-  return ejemplos().find((e) => e.spec && e.spec.mecanica === nombreMecanica) || null;
+function ejemploDe(nombreMecanica, tema) {
+  return ejemplos().find((e) => e.spec && e.spec.mecanica === nombreMecanica && (!tema || e.tema === tema)) || null;
 }
 
 // Hojas de datos: [{archivo, tema, hoja}]
@@ -61,7 +61,8 @@ function hojas() {
 }
 
 // Hoja de datos de una mecánica: la que declara esa mecánica o la que comparte tema con su spec de ejemplo.
-function hojaDe(nombreMecanica) {
+function hojaDe(nombreMecanica, tema) {
+  if (tema) return ejemploDe(nombreMecanica,tema) ? hojas().find(h=>h.tema===tema)||null : null;
   const todas = hojas();
   const porCampo = todas.find((h) => h.hoja && h.hoja.mecanica === nombreMecanica);
   if (porCampo) return porCampo;

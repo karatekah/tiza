@@ -86,3 +86,7 @@ Cada prueba se identifica por la pareja `etapa` e `id`. El adaptador de herramie
 ## Replay v1 (0.2.0)
 
 `src/motor/replay` exporta `recordGame(spec, options)`, `replayGame(spec, trace)`, `compareReplay(a,b)` y `compareInBrowser(page,spec,trace)`. Cada evento se aplica antes del paso `tick`, empezando por cero. Se guardan estado inicial, checkpoints cada 60 pasos, estado y tick finales y hashes SHA-256. Una configuración, versión, semilla o tasa de pasos incompatible impide reproducir. Los estados discretos exigen igualdad y las magnitudes físicas admiten error absoluto de 1e-9.
+
+## Plugins y controles (0.3.0)
+
+El registro descubre directorios de `src/motor/plugins` con manifiesto 1.x y dependencias admitidas. `core/types.d.ts` describe el contrato. `window.__game.grabar()` antes de Jugar habilita captura en memoria. `window.__game.grabacion()` devuelve entradas y pasos completos para `traceFromInputs(spec, datos)`. Solo se empaquetan la mecánica seleccionada y sus dependencias.

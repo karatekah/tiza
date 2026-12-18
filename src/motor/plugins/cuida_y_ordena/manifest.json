@@ -1,0 +1,12 @@
+{
+  "id": "cuida_y_ordena",
+  "version": "1.0.0",
+  "engineVersion": "1.x",
+  "dependencies": [],
+  "capabilities": [
+    "replay",
+    "simulation",
+    "canvas2d"
+  ],
+  "defaultSeed": 20261212
+}

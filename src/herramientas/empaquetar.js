@@ -7,7 +7,6 @@ const path = require('path');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 const DIR_MOTOR = path.join(RAIZ, 'src', 'motor');
-const DIR_MECANICAS = path.join(DIR_MOTOR, 'mecanicas');
 
 // Dentro de <script> clásico: «</script» cerraría la etiqueta y «<!--» cambia el modo de análisis.
 const escaparJs = (codigo) => codigo.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
@@ -22,23 +21,19 @@ function leerPlanck() {
   throw new Error('No se encontró planck.min.js en node_modules/planck/dist');
 }
 
-function leerMecanicas() {
-  return fs.readdirSync(DIR_MECANICAS)
-    .filter((n) => n.endsWith('.js') && n !== 'index.js')
-    .sort()
-    .map((n) => '// ── mecánica: ' + n + ' ──\n' + fs.readFileSync(path.join(DIR_MECANICAS, n), 'utf8'))
-    .join('\n;\n');
-}
+const {bundle}=require('../motor/core/bundle');
 
 function generarHtml(spec) {
   if (!spec || typeof spec !== 'object') throw new Error('empaquetar: la spec debe ser un objeto');
   const plantilla = fs.readFileSync(path.join(DIR_MOTOR, 'plantilla.html'), 'utf8');
+  const M=require('../motor/mecanicas')[spec.mecanica];
+  if(!M) throw Error('Plugin desconocido');
   const partes = {
     '__TITULO__': escaparHtml(spec.titulo || 'Juego educativo'),
-    '/*__PLANCK__*/': escaparJs(leerPlanck()),
+    '/*__PLANCK__*/': M.manifest.dependencies.includes('planck') ? escaparJs(leerPlanck()) : '',
     '__SPEC__': escaparJson(JSON.stringify(spec)),
-    '/*__MECANICAS__*/': escaparJs(leerMecanicas()),
-    '/*__NUCLEO__*/': escaparJs(fs.readFileSync(path.join(DIR_MOTOR, 'nucleo.js'), 'utf8'))
+    '/*__MECANICAS__*/': escaparJs(bundle(M.manifest)),
+    '/*__NUCLEO__*/': escaparJs(require('../motor/nucleo').runtime())
   };
   // Una sola pasada sobre la plantilla original, con función: ni patrones «$» ni marcas dentro de la spec pueden colarse.
   const marcas = /__TITULO__|\/\*__PLANCK__\*\/|__SPEC__|\/\*__MECANICAS__\*\/|\/\*__NUCLEO__\*\//g;

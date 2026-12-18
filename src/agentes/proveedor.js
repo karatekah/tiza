@@ -324,14 +324,15 @@ function elegirMecanicaPorPalabras(pedido) {
   const disponibles = Object.keys(R.mecanicas());
   let mejor = null;
   for (const nombre of disponibles) {
-    const ej = R.ejemploDe(nombre);
+    const ejemplos=R.ejemplos().filter(e=>e.spec.mecanica===nombre);
+    const ej=ejemplos.find(e=>texto.includes(sinTildes(e.tema))) || ejemplos[0];
     const palabras = (PALABRAS[nombre] || []).concat(ej ? [sinTildes(ej.tema)] : []);
     const halladas = palabras.filter((p) => texto.includes(p));
-    if (!mejor || halladas.length > mejor.halladas.length) mejor = { nombre, halladas };
+    if (!mejor || halladas.length > mejor.halladas.length) mejor = { nombre, halladas, tema:ej?.tema };
   }
   if (!mejor) return { nombre: null, motivo: 'no hay ninguna mecánica disponible en el motor', coincide: false };
   if (mejor.halladas.length) {
-    return { nombre: mejor.nombre, coincide: true, motivo: 'el pedido menciona ' + mejor.halladas.map((p) => '«' + p + '»').join(', ') + ', que corresponde a esta mecánica' };
+    return { nombre: mejor.nombre, tema:mejor.tema, coincide: true, motivo: 'el pedido menciona ' + mejor.halladas.map((p) => '«' + p + '»').join(', ') + ', que corresponde a esta mecánica' };
   }
   // Ninguna palabra coincide: la primera mecánica que tenga spec de ejemplo (y se dice).
   const conEjemplo = disponibles.filter((n) => R.ejemploDe(n));
@@ -351,13 +352,14 @@ function simuladoPlanificador({ pedido }) {
   const eleccion = elegirMecanicaPorPalabras(pedido);
   if (!eleccion.nombre) throw new ErrorProveedor(MARCA_SIMULADO + ': ' + eleccion.motivo);
   const M = R.mecanicas()[eleccion.nombre];
-  const ej = R.ejemploDe(eleccion.nombre);
+  const ej = R.ejemploDe(eleccion.nombre,eleccion.tema);
   const spec = ej ? ej.spec : {};
-  const hoja = R.hojaDe(eleccion.nombre);
+  const hoja = R.hojaDe(eleccion.nombre,eleccion.tema);
   let hechos = R.hechosDeHoja(hoja).map((h) => Object.assign({}, h, { fuente: h.fuente || ('datos/' + hoja.archivo) }));
   if (!hechos.length && Array.isArray(spec.fuentes)) hechos = R.clonar(spec.fuentes);
   return {
     pedido_original: String(pedido || ''),
+    tema: ej?.tema,
     titulo_sugerido: spec.titulo || '',
     objetivo_aprendizaje: spec.objetivo || '',
     grado: gradoDelPedido(pedido) || spec.grado || '',
@@ -467,7 +469,7 @@ function introducirDefecto(specBuena, M) {
 
 function simuladoDisenador({ contrato, reparacion }) {
   const nombre = (contrato && contrato.mecanica) || (reparacion && reparacion.specAnterior && reparacion.specAnterior.mecanica);
-  const ej = R.ejemploDe(nombre);
+  const ej = R.ejemploDe(nombre,contrato.tema);
   if (!ej) throw new ErrorProveedor(MARCA_SIMULADO + ': no hay spec de ejemplo para la mecánica «' + nombre + '» (specs/ejemplo-*.json)');
   const M = R.mecanicas()[nombre];
   const spec = R.clonar(ej.spec);

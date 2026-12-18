@@ -16,6 +16,14 @@ test('la simulación guarda una traza reproducible en el HTML real',async t=>{
     await page.setContent(generarHtml(spec));
     const parity=await compareInBrowser(page,spec,result.trace);
     assert.deepEqual(parity,{deterministic:true});
+    await page.evaluate(()=>window.__game.grabar());
+    await page.click('#btn-jugar');
+    await page.keyboard.press('Digit2');
+    await page.waitForFunction(()=>window.__game.grabacion().events.length>0);
+    const inputs=await page.evaluate(()=>window.__game.grabacion());
+    const recorded=require('../../src/motor/replay').traceFromInputs(spec,inputs);
+    assert.equal(recorded.events[0].input.tecla,'Digit2');
+    assert.ok((await compareInBrowser(page,spec,recorded)).deterministic);
     await page.close();
   }
 });

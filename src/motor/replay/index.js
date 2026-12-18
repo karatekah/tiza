@@ -14,4 +14,8 @@ async function compareInBrowser(page,spec,trace) {
   const detailed=compareReplay(replayGame(spec,trace,interval),await page.evaluate(play,{...input,...interval}));
   return detailed.deterministic?result:detailed;
 }
-module.exports={recordGame,replayGame,compareReplay,compareInBrowser};
+function traceFromInputs(spec,{events,finalTick}){
+  const plugin=require('../mecanicas')[spec.mecanica];
+  return replayGame(spec,{...require('./schema').header(spec,plugin),events,finalTick});
+}
+module.exports={traceFromInputs,recordGame,replayGame,compareReplay,compareInBrowser};
