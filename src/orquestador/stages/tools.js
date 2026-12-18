@@ -63,7 +63,14 @@ function createTools(ctx){
         })});
       }
       if(name==='publicar'){
-        key=[input,sha256(fs.readFileSync(input.rutaHtml)),process.env.BASE_URL,process.env.FIREBASE_PROJECT,process.env.FIREBASE_URL,process.env.FIREBASE_SITE,!!(process.env.FIREBASE_TOKEN||process.env.GOOGLE_APPLICATION_CREDENTIALS)];
+        const digest=sha256(fs.readFileSync(input.rutaHtml));
+        key=[input,digest,process.env.BASE_URL,process.env.FIREBASE_PROJECT,process.env.FIREBASE_URL,process.env.FIREBASE_SITE,!!(process.env.FIREBASE_TOKEN||process.env.GOOGLE_APPLICATION_CREDENTIALS)];
+        options.restore=r=>{
+          // Sólo se regeneran archivos locales. Los despliegues se verifican por URL.
+          if(r.modo!=='local')return r;
+          if(!Array.isArray(r.archivos)||r.archivos.length!==2)return null;
+          return r.archivos.every(f=>fs.existsSync(f)&&sha256(fs.readFileSync(f))===digest)?r:null;
+        };
       }
       if(name==='verificar_entrega'){
         options.save=false;
