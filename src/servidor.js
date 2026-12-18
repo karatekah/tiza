@@ -2,8 +2,7 @@
 //   POST /api/pedidos {pedido} → {id}          GET /api/pedidos/:id → estado + eventos + resultado
 //   GET  /api/pedidos → lista resumida          GET /api/estado → {proveedor, modelo, publicacion}
 //   estático: / → src/web/, /juegos/** → public/juegos/**, /salidas/** → salidas/**; ?descargar=1 fuerza la descarga.
-// Los pedidos viven en memoria; al arrancar se recuperan los terminados desde salidas/*/resultado.json.
-// Se atiende un pedido a la vez (cola), porque cada uno abre un navegador y gasta cuota del modelo.
+// La cola durable local recupera los trabajos en curso desde SQLite.
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -11,7 +10,7 @@ const path = require('path');
 
 const RAIZ = path.resolve(__dirname, '..');
 const { cargarEnv, crearJuego, nuevoId } = require('./agentes/bucle');
-cargarEnv(path.join(RAIZ, '.env'));
+if(!process.env.TIZA_SIN_ENV)cargarEnv(path.join(RAIZ, '.env'));
 const proveedor = require('./agentes/proveedor');
 
 const PUERTO = Number(process.env.PORT) || 3000;
@@ -20,8 +19,9 @@ if (!process.env.BASE_URL) process.env.BASE_URL = 'http://localhost:' + PUERTO;
 process.env.JUEGOS_SERVIDOR_ACTIVO = '1';
 
 const DIR_WEB = path.join(RAIZ, 'src', 'web');
-const DIR_JUEGOS = path.join(RAIZ, 'public', 'juegos');
-const DIR_SALIDAS = path.join(RAIZ, 'salidas');
+const dataRoot=path.resolve(process.env.TIZA_DATA_DIR||path.join(RAIZ,'.tiza'));
+const DIR_JUEGOS = process.env.TIZA_DATA_DIR?path.join(dataRoot,'juegos'):path.join(RAIZ,'public','juegos');
+const DIR_SALIDAS = process.env.TIZA_DATA_DIR?path.join(dataRoot,'salidas'):path.join(RAIZ,'salidas');
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.jsonl': 'application/x-ndjson; charset=utf-8', '.png': 'image/png',
@@ -31,7 +31,83 @@ const MIME = {
 
 const pedidos = new Map(); // id → {id, pedido, estado, etapa, eventos, resultado?, creado}
 const cola = [];
-let ocupado = false;
+const {JobStore}=require('./backend/store');
+const {Simulations,Browsers}=require('./backend/pool');
+const {summary}=require('./orquestador/telemetry');
+const jobs=new JobStore(dataRoot);
+const workers=new Simulations(Number(process.env.TIZA_WORKERS||2));
+const browserPool=new Browsers(Number(process.env.TIZA_BROWSER||1));
+const maxAgents=Number(process.env.TIZA_AGENTES||2);
+if(!Number.isSafeInteger(maxAgents)||maxAgents<1||maxAgents>64)throw Error('TIZA_AGENTES inválido');
+const running=new Map();
+let stopping=false;
+function event(p,e){
+  p.eventos.push(e);p.etapa=e.etapa;
+  jobs.event(p.id,e);
+}
+function enqueue(p){
+  p.estado='en_curso';p.etapa='en_cola';delete p.resultado;
+  jobs.save(p);
+  cola.push(p);
+  setImmediate(atenderCola);
+}
+function cancel(p){
+  const pos=cola.indexOf(p);
+  if(pos>=0)cola.splice(pos,1);
+  running.get(p.id)?.control.abort();
+  p.estado='error';
+  event(p,{etapa:'error',hora:new Date().toISOString(),texto_docente:'Pedido cancelado.'});
+  jobs.save(p);
+}
+function recoverJobs(){
+  for(const p of jobs.all()){
+    pedidos.set(p.id,p);
+    if(p.estado==='en_curso')enqueue(p);
+  }
+  recuperar();
+}
+async function processJob(p,control){
+  const dir=path.join(DIR_SALIDAS,p.id);
+  try{
+    const r=await crearJuego(p.pedido,{dir,id:p.id,recuperar:true,workers,browserPool,signal:control.signal,
+      cacheDir:path.join(dataRoot,'cache'),urlDe:file=>'/salidas/'+path.relative(DIR_SALIDAS,file).split(path.sep).join('/'),
+      onMetric:m=>jobs.metric(p.id,m),alEvento:e=>{if(!control.signal.aborted)event(p,e);}});
+    if(!control.signal.aborted){
+      jobs.finalizeMetrics(p.id,r.metricas);
+      p.resultado=resultadoPublico(r);
+      p.estado=p.etapa=r.estado==='listo'?'listo':'error';
+    }
+    jobs.collect(p.id,dir);
+  }catch(e){
+    if(!control.signal.aborted){
+      p.estado='error';
+      event(p,{etapa:'error',hora:new Date().toISOString(),texto_docente:'Error al procesar el pedido.'});
+    }
+  }finally{
+    jobs.save(p);
+    running.delete(p.id);
+    setImmediate(atenderCola);
+  }
+}
+function atenderCola(){
+  while(!stopping && cola.length && running.size<maxAgents){
+    const p=cola.shift();
+    const control=new AbortController();
+    running.set(p.id,{control,promise:Promise.resolve().then(()=>processJob(p,control))});
+  }
+}
+let closing;
+function shutdown(){
+  return closing??= (async()=>{
+    stopping=true;
+    for(const job of running.values())job.control.abort();
+    if(servidor.listening)await new Promise(resolve=>servidor.close(resolve));
+    await Promise.all([...running.values()].map(v=>v.promise));
+    await Promise.all([browserPool.close(),workers.close()]);
+    jobs.close();
+  })();
+}
+
 
 // Lo que ve la web en `resultado` (forma del contrato; los campos extra del bucle se conservan).
 function resultadoPublico(r) {
@@ -46,6 +122,7 @@ function recuperar() {
   try { carpetas = fs.readdirSync(DIR_SALIDAS, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name); } catch (e) { return 0; }
   let n = 0;
   for (const id of carpetas) {
+    if(pedidos.has(id))continue;
     const rutaResultado = path.join(DIR_SALIDAS, id, 'resultado.json');
     if (!fs.existsSync(rutaResultado)) continue; // pedido que quedó a medias: no se recupera
     try {
@@ -59,29 +136,13 @@ function recuperar() {
         id, pedido: r.pedido || '', estado, etapa: estado === 'listo' ? 'listo' : 'error', eventos,
         resultado: resultadoPublico(r), creado: fs.statSync(rutaResultado).mtimeMs, recuperado: true
       });
+      jobs.save(pedidos.get(id));
+      for(const e of eventos)jobs.event(id,e);
+      jobs.collect(id,path.join(DIR_SALIDAS,id));
       n++;
     } catch (e) { /* resultado ilegible: se ignora */ }
   }
   return n;
-}
-
-async function atenderCola() {
-  if (ocupado) return;
-  const p = cola.shift();
-  if (!p) return;
-  ocupado = true;
-  try {
-    const r = await crearJuego(p.pedido, { id: p.id, alEvento: (e) => { p.eventos.push(e); p.etapa = e.etapa; } });
-    p.resultado = resultadoPublico(r);
-    p.estado = r.estado === 'listo' ? 'listo' : 'error';
-    p.etapa = p.estado === 'listo' ? 'listo' : 'error';
-  } catch (e) {
-    p.estado = 'error'; p.etapa = 'error';
-    p.eventos.push({ t: 0, hora: new Date().toISOString(), etapa: 'error', texto_docente: 'Error inesperado del servidor: ' + e.message });
-  } finally {
-    ocupado = false;
-    setImmediate(atenderCola);
-  }
 }
 
 function json(res, codigo, cuerpo) {
@@ -111,6 +172,8 @@ function servirEstatico(res, base, relativa, descargar, metodo) {
   try { rel = decodeURIComponent(relativa); } catch (e) { return json(res, 400, { error: 'ruta mal formada' }); }
   let ruta = path.normalize(path.join(base, rel));
   if (ruta !== base && !ruta.startsWith(base + path.sep)) return json(res, 403, { error: 'ruta fuera de la carpeta permitida' });
+  if(base===DIR_SALIDAS && path.relative(base,ruta).split(path.sep).some(name=>name.toLowerCase().replace(/[. ]+$/,'')==='checkpoints'))
+    return json(res,404,{error:'no encontrado'});
   let st;
   try { st = fs.statSync(ruta); } catch (e) { return json(res, 404, { error: 'no encontrado' }); }
   if (st.isDirectory()) {
@@ -141,7 +204,7 @@ const servidor = http.createServer(async (req, res) => {
       return json(res, 200, {
         proveedor: i.proveedor, modelo: i.modelo, publicacion: firebase ? 'firebase' : 'local',
         simulado: i.simulado, aviso: i.simulado ? proveedor.MARCA_SIMULADO + ': no hay clave de API; los juegos salen de las specs de ejemplo' : undefined,
-        respaldos: i.respaldos, base_url: process.env.BASE_URL, en_cola: cola.length, ocupado
+        respaldos: i.respaldos, base_url: process.env.BASE_URL, en_cola: cola.length, ocupado:running.size>0, activos:running.size
       });
     }
     if (ruta === '/api/pedidos' && req.method === 'POST') {
@@ -150,7 +213,12 @@ const servidor = http.createServer(async (req, res) => {
       const pedido = cuerpo && typeof cuerpo.pedido === 'string' ? cuerpo.pedido.trim() : '';
       if (!pedido) return json(res, 400, { error: 'falta el campo «pedido»' });
       if (pedido.length > 2000) return json(res, 400, { error: 'el pedido es demasiado largo (máximo 2000 caracteres)' });
+      const key=req.headers['idempotency-key'];
+      if(key && key.length>256)return json(res,400,{error:'Clave demasiado larga'});
+      const old=key && jobs.find(key);
+      if(old)return pedidos.get(old)?.pedido===pedido?json(res,200,{id:old}):json(res,409,{error:'Clave ya utilizada'});
       const p = { id: nuevoId(), pedido, estado: 'en_curso', etapa: 'en_cola', eventos: [], creado: Date.now() };
+      jobs.save(p,key);
       pedidos.set(p.id, p);
       cola.push(p);
       setImmediate(atenderCola);
@@ -164,6 +232,35 @@ const servidor = http.createServer(async (req, res) => {
         segundos: p.resultado ? p.resultado.segundos : undefined, creado: new Date(p.creado).toISOString()
       }));
       return json(res, 200, lista);
+    }
+    const action=/^\/api\/pedidos\/([\w.-]+)\/(cancelar|reintentar|versiones|metricas|replay)$/.exec(ruta);
+    if(action){
+      const p=pedidos.get(action[1]);
+      if(!p)return json(res,404,{error:'no existe ese pedido'});
+      const op=action[2];
+      if(req.method==='POST' && op==='cancelar'){
+        if(p.estado!=='en_curso')return json(res,409,{error:'El pedido ya terminó'});
+        cancel(p);
+        return json(res,200,{id:p.id,estado:p.estado});
+      }
+      if(req.method==='POST' && op==='reintentar'){
+        if(running.has(p.id) || (p.estado!=='error' && !(p.estado==='listo' && p.resultado?.resultados?.publicacion===false)))
+          return json(res,409,{error:'El pedido está activo o ya fue entregado'});
+        enqueue(p);
+        return json(res,200,{id:p.id});
+      }
+      if(req.method==='GET'){
+        if(op==='versiones')return json(res,200,jobs.versions(p.id));
+        if(op==='metricas'){
+          const etapas=jobs.metrics(p.id);
+          return json(res,200,{etapas,resumen:summary(etapas)});
+        }
+        if(op==='replay'){
+          const trace=jobs.replay(p.id);
+          return trace?json(res,200,trace):json(res,404,{error:'No hay traza'});
+        }
+      }
+      return json(res,405,{error:'Método no permitido'});
     }
     const m = ruta.match(/^\/api\/pedidos\/([\w.-]+)$/);
     if (m && req.method === 'GET') {
@@ -183,15 +280,17 @@ const servidor = http.createServer(async (req, res) => {
   }
 });
 
+servidor.once('listening',recoverJobs);
+servidor.once('close',()=>{if(!stopping)void shutdown();});
 if (require.main === module) {
-  const recuperados = recuperar();
+  for(const name of ['SIGINT','SIGTERM'])process.once(name,()=>void shutdown());
   servidor.on('error', (e) => { console.error('No se pudo abrir el puerto ' + PUERTO + ': ' + e.message); process.exit(1); });
   servidor.listen(PUERTO, () => {
     const i = proveedor.info();
     console.log('Servidor del docente en http://localhost:' + PUERTO + '  (PID ' + process.pid + ')');
     console.log('Proveedor de modelo: ' + i.proveedor + ' · ' + i.modelo + (i.simulado ? '  ← ' + proveedor.MARCA_SIMULADO.toUpperCase() : ''));
-    console.log('Pedidos recuperados de salidas/: ' + recuperados);
+    console.log('Pedidos recuperados de salidas/: ' + pedidos.size);
   });
 }
 
-module.exports = { servidor, recuperar, pedidos };
+module.exports = { servidor, recuperar, pedidos, shutdown, workers, browserPool };

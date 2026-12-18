@@ -102,3 +102,7 @@ El registro descubre directorios de `src/motor/plugins` con manifiesto 1.x y dep
 ## Pruebas por propiedades (0.6.0)
 
 La generación con `grabar:true` evalúa el bot ideal y cinco perfiles de control antes del navegador. Un fallo de determinismo o de integridad del motor bloquea la entrega. Los defectos de configuración detectados al validar o simular se entregan al reparador con las pruebas y la evidencia disponible. La campaña de desarrollo usa `fast-check` sin llamar al modelo.
+
+## Backend persistente (0.7.0)
+
+El servidor local acepta `Idempotency-Key` en `POST /api/pedidos`. Repetir clave y texto devuelve el mismo id. Cambiar el pedido con la misma clave da 409. Bajo `/api/pedidos/:id` usa `POST /cancelar`, `POST /reintentar`, `GET /versiones`, `GET /metricas` y `GET /replay`. La cancelación termina en `error`. El reintento conserva el identificador y el historial. Los trabajos `en_curso` se reanudan al arrancar. SQLite y objetos por contenido residen en `.tiza/`. Un solo proceso coordina cada base. `TIZA_DATA_DIR` reubica también salidas y juegos. Vercel sigue sin base ni workers persistentes.
