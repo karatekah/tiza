@@ -1,6 +1,6 @@
 {
   "name": "tiza",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Agentes que configuran, juegan, miden y corrigen un motor fijo de minijuegos educativos",
   "scripts": {

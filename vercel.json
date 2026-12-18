@@ -5,7 +5,7 @@
   "functions": {
     "api/pedidos.js": {
       "maxDuration": 180,
-      "includeFiles": "{src/agentes/**,src/herramientas/**,src/motor/**,specs/**,datos/**,node_modules/planck/dist/planck.min.js,node_modules/@sparticuz/chromium/bin/**}"
+      "includeFiles": "{package-lock.json,src/agentes/**,src/orquestador/**,src/herramientas/**,src/motor/**,specs/**,datos/**,node_modules/planck/dist/planck.min.js,node_modules/@sparticuz/chromium/bin/**}"
     },
     "api/juego.js": {
       "includeFiles": "{src/motor/**,specs/**,node_modules/planck/dist/planck.min.js}"

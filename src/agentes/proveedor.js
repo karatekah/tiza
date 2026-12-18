@@ -15,7 +15,8 @@ const usoTotal = { entrada: 0, salida: 0, llamadas: 0 };
 const cache = { modeloGemini: null, modeloCerebras: null, modeloOpenRouter: null, varianteGemini: 0, formatoOpenAI: {} };
 
 function num(v, porDefecto) { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : porDefecto; }
-function esperar(ms) { return new Promise((r) => setTimeout(r, ms)); }
+const {signal}=require('../orquestador/context');
+function esperar(ms) { return require('node:timers/promises').setTimeout(ms,undefined,{signal:signal()}); }
 
 function clavesDisponibles() {
   const lista = [];
@@ -53,7 +54,7 @@ class ErrorProveedor extends Error {
 }
 
 async function pedirJson(url, opciones, limiteMs) {
-  const respuesta = await fetch(url, Object.assign({}, opciones, { signal: AbortSignal.timeout(Math.max(1000, limiteMs)) }));
+  const respuesta = await fetch(url, Object.assign({}, opciones, { signal: AbortSignal.any([signal(),AbortSignal.timeout(Math.max(1, Math.floor(limiteMs)))].filter(Boolean)) }));
   const texto = await respuesta.text();
   let cuerpo = null;
   try { cuerpo = texto ? JSON.parse(texto) : null; } catch (e) { cuerpo = null; }
@@ -82,6 +83,7 @@ async function conReintentos(fn, { hasta, alReintento }) {
   const porLlamada = num(process.env.LLM_TIMEOUT_MS, 75000);
   let ultimo;
   for (let intento = 1; intento <= maximo; intento++) {
+    signal()?.throwIfAborted();
     const restante = hasta - Date.now();
     if (restante < 1500) throw ultimo || new ErrorProveedor('sin tiempo para llamar al modelo', { sinTiempo: true });
     try {

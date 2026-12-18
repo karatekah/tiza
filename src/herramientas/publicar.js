@@ -26,14 +26,14 @@ function enCola(tarea) {
   return p;
 }
 
-function desplegar(proyecto) {
+function desplegar(proyecto, signal) {
   return new Promise((resolver) => {
     const t0 = Date.now();
     const args = ['--yes', 'firebase-tools', 'deploy', '--only', 'hosting', '--project', proyecto, '--non-interactive'];
     let salida = '', terminado = false;
     const fin = (ok, nota) => { if (terminado) return; terminado = true; clearTimeout(reloj); resolver({ ok, nota, ms: Date.now() - t0, salida: salida.slice(-1500) }); };
     let hijo;
-    try { hijo = spawn('npx', args, { cwd: RAIZ, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] }); }
+    try { hijo = spawn('npx', args, { cwd: RAIZ, signal, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] }); }
     catch (e) { return resolver({ ok: false, nota: `no se pudo ejecutar npx: ${e.message}`, ms: Date.now() - t0, salida: '' }); }
     const reloj = setTimeout(() => { try { hijo.kill('SIGTERM'); } catch (e) { /* ya terminó */ } fin(false, `el despliegue superó ${Math.round(TOPE_DESPLIEGUE_MS / 1000)} s`); }, TOPE_DESPLIEGUE_MS);
     hijo.stdout.on('data', (d) => { salida += d; });
@@ -61,16 +61,17 @@ async function publicar(args) {
   const idLimpio = limpiarSlug(id, 'juego');
   const slugLimpio = limpiarSlug(slug, idLimpio);
   const nombreDescarga = `juego-${slugLimpio}.html`;
-  const destino = path.join(RAIZ, 'public', 'juegos', idLimpio);
+  const destino = process.env.TIZA_DATA_DIR ? path.resolve(process.env.TIZA_DATA_DIR,'juegos',idLimpio) : path.join(RAIZ, 'public', 'juegos', idLimpio);
 
   return enCola(async () => {
+    args.signal?.throwIfAborted();
     fs.mkdirSync(destino, { recursive: true });
     fs.copyFileSync(origen, path.join(destino, 'index.html'));
     fs.copyFileSync(origen, path.join(destino, nombreDescarga));
 
     let modo = 'local', nota = '', msDespliegue = 0;
     if (hayFirebase()) {
-      const r = await desplegar(process.env.FIREBASE_PROJECT);
+      const r = await desplegar(process.env.FIREBASE_PROJECT,args.signal);
       msDespliegue = r.ms;
       if (r.ok) modo = 'firebase';
       else nota = `No se pudo publicar en Firebase (${r.nota}); el juego queda servido en modo local.`;

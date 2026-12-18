@@ -90,3 +90,7 @@ Cada prueba se identifica por la pareja `etapa` e `id`. El adaptador de herramie
 ## Plugins y controles (0.3.0)
 
 El registro descubre directorios de `src/motor/plugins` con manifiesto 1.x y dependencias admitidas. `core/types.d.ts` describe el contrato. `window.__game.grabar()` antes de Jugar habilita captura en memoria. `window.__game.grabacion()` devuelve entradas y pasos completos para `traceFromInputs(spec, datos)`. Solo se empaquetan la mecánica seleccionada y sus dependencias.
+
+## Ejecución y parches (0.4.0)
+
+`crearJuego(pedido,{dir,id,recuperar:true,signal,topeMs})` reanuda etapas confirmadas del mismo pedido si coinciden las entradas, el código y el entorno. El límite de la demo es 165 s. Los parches llevan `baseHash`, `reason` y hasta 16 operaciones `replace` sobre escalares autorizados existentes. Se rechazan rutas repetidas, bases desactualizadas, ciclos y regresiones. Máximo tres reparaciones. Si falla el enlace en la demo se entrega `archivo_base64` con la copia offline verificada antes de borrar el directorio temporal.

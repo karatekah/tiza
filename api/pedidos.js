@@ -44,7 +44,7 @@ module.exports = async function pedidos(req, res) {
   res.setHeader('X-Pedido', id);
   try {
     const resultado = await crearJuego(pedido, {
-      id, dir, demo,
+      id, dir, demo, topeMs:165000,
       urlDe(ruta) {
         if (ruta.endsWith('.png')) return 'data:image/png;base64,' + fs.readFileSync(ruta, 'base64');
         return ruta.endsWith('.html') ? demo.url : null;
@@ -53,7 +53,7 @@ module.exports = async function pedidos(req, res) {
     });
     enviar({ resultado });
   } catch (error) {
-    console.error('Error de ejecución', id, error.message);
+    console.error(JSON.stringify({etapa:'pedidos',id,error:error.name}));
     enviar({ error: 'No se pudo completar la prueba en el servidor.' });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

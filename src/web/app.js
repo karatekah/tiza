@@ -648,8 +648,12 @@
     const uJugar = urlSegura(r.url_jugar), uBajar = urlSegura(r.url_descarga);
     if (uJugar) acciones.appendChild(el('a', { clase: 'boton boton-principal boton-grande', attrs: { href: uJugar, target: '_blank', rel: 'noopener noreferrer', id: 'btn-jugar-resultado' } }, icono('jugar', true), 'Jugar'));
     if (uBajar) acciones.appendChild(el('a', { clase: 'boton boton-grande', attrs: { href: uBajar, download: '', id: 'btn-descargar-resultado' } }, icono('bajar'), 'Descargar'));
+    if (!uBajar && r.resultados?.archivo && typeof r.archivo_base64==='string' && /^[A-Za-z0-9+/]+=*$/.test(r.archivo_base64)) {
+      const href='data:application/octet-stream;base64,'+r.archivo_base64;
+      acciones.appendChild(el('a',{clase:'boton boton-grande',attrs:{href,download:'juego.html',id:'btn-descargar-resultado'}},icono('bajar'),'Descargar'));
+    }
     if (acciones.childNodes.length) principal.appendChild(acciones);
-    principal.appendChild(el('p', { clase: 'resultado-nota', texto: 'Abre el archivo descargado en una computadora para jugar sin internet. En el celular, usa el enlace o el código QR.' }));
+    principal.appendChild(el('p', { clase: 'resultado-nota', texto: !uJugar ? 'Puedes descargar y abrir el archivo verificado sin internet.' : 'Abre el archivo descargado en una computadora para jugar sin internet. En el celular, usa el enlace o el código QR.' }));
 
     const cifras = el('div', { clase: 'cifras' });
     const cifra = (valor, rotulo) => cifras.appendChild(el('div', { clase: 'cifra' }, el('b', { texto: valor }), el('span', { texto: rotulo })));

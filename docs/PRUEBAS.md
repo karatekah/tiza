@@ -98,3 +98,7 @@ Ejecuta `npm ci` y `npm test`. Las pruebas unitarias usan `npm run test:unit`. L
 ## Plugins y controles (0.3.0)
 
 `pruebas/unit/plugins.test.js` comprueba tamaños, aislamiento del plugin y registro de una mecánica de prueba. La integración de replay captura también una tecla física en el navegador.
+
+## Ejecución y parches (0.4.0)
+
+`node --test pruebas/unit/patch.test.js pruebas/integration/workflow.test.js` cubre bases incorrectas, restricciones de rutas, cancelación, fallo intencional, reproducción de la partida anterior, publicación fallida y reanudación. Las versiones y evidencias se guardan en el directorio de salida del pedido.

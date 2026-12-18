@@ -22,20 +22,11 @@ async function disenar(entrada, opciones) {
   const nombre = (reparacion && reparacion.specAnterior && reparacion.specAnterior.mecanica) || (contrato && contrato.mecanica);
   const M = R.mecanicas()[nombre];
   if (!M) throw new Error('la mecánica «' + nombre + '» no está en el motor');
-  const ej = R.ejemploDe(nombre);
+  const ej = R.ejemploDe(nombre,contrato?.tema);
 
-  let usuario;
-  if (reparacion) {
-    // Solo las reglas fallidas + la spec anterior (el esquema viaja como salida estructurada, no como contexto).
-    usuario = [
-      'Estas pruebas fallaron (id, esperado, medido):',
-      JSON.stringify(reparacion.pruebasFallidas, null, 1),
-      '',
-      'Spec anterior (corrige solo lo necesario y devuelve la spec completa):',
-      JSON.stringify(reparacion.specAnterior)
-    ].join('\n');
-  } else {
-    usuario = [
+  const patch = require('../orquestador/stages/patch');
+  const solicitud = reparacion && patch.request(reparacion);
+  const usuario = solicitud ? solicitud.prompt : [
       'Pedido del docente: «' + String(pedido || (contrato && contrato.pedido_original) || '') + '»',
       '',
       'Contrato acordado:',
@@ -47,17 +38,23 @@ async function disenar(entrada, opciones) {
       ej ? 'Spec de ejemplo de esta mecánica, ya probada (úsala de guía de estructura y de valores que funcionan; adapta textos, niveles y arte al pedido):\n' + JSON.stringify(ej.spec)
          : '(No hay spec de ejemplo para esta mecánica.)'
     ].join('\n');
-  }
 
   const r = await proveedor.generar({
-    sistema: SISTEMA, usuario, esquema: M.esquema, temperatura: reparacion ? 0.2 : 0.5, limiteMs: op.limiteMs,
+    sistema: solicitud ? 'Repara sólo los valores relacionados con los fallos. Devuelve baseHash, reason y operations replace. En value codifica cada escalar con JSON.stringify.' : SISTEMA,
+    usuario, esquema: solicitud ? solicitud.schema : M.esquema, temperatura: reparacion ? 0.2 : 0.5, limiteMs: op.limiteMs,
     alReintento: op.alReintento, simulado: { rol: 'disenador', contrato, reparacion }
   });
-  const spec = r.json;
+  let cambio;
+  if (reparacion) {
+    cambio = r.simulado ? patch.proposal(reparacion.specAnterior,r.json) : {
+      ...r.json, operations:r.json.operations.map(o=>({...o,value:JSON.parse(o.value)}))
+    };
+  }
+  const spec = reparacion ? patch.applyPatch(reparacion.specAnterior,cambio) : r.json;
   if (!spec || typeof spec !== 'object' || Array.isArray(spec)) throw new Error('el Diseñador no devolvió un objeto de spec');
   if (!spec.mecanica) spec.mecanica = nombre;
   return {
-    spec, uso: r.uso, ms: r.ms, proveedor: r.proveedor, modelo: r.modelo, simulado: !!r.simulado, nota: r.nota || '',
+    spec, cambio, uso: r.uso, ms: r.ms, proveedor: r.proveedor, modelo: r.modelo, simulado: !!r.simulado, nota: r.nota || '',
     defecto_intencional: !!r.defecto_intencional
   };
 }
