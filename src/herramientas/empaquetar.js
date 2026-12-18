@@ -9,7 +9,7 @@ const RAIZ = path.resolve(__dirname, '..', '..');
 const DIR_MOTOR = path.join(RAIZ, 'src', 'motor');
 
 // Dentro de <script> clásico: «</script» cerraría la etiqueta y «<!--» cambia el modo de análisis.
-const escaparJs = (codigo) => codigo.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
+const escaparJs = (codigo) => codigo.replace(/\r\n/g,'\n').replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 // En JSON, «<» escapado como \\u003c sigue siendo JSON válido y nunca forma «</script>» ni «<!--».
 const escaparJson = (json) => json.replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, (c) => '\\u' + c.charCodeAt(0).toString(16));
 const escaparHtml = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -29,7 +29,7 @@ function generarHtml(spec,options={}) {
     if(ready)return ready;
   }
   if (!spec || typeof spec !== 'object') throw new Error('empaquetar: la spec debe ser un objeto');
-  const plantilla = fs.readFileSync(path.join(DIR_MOTOR, 'plantilla.html'), 'utf8');
+  const plantilla = fs.readFileSync(path.join(DIR_MOTOR, 'plantilla.html'), 'utf8').replace(/\r\n/g,'\n');
   const M=require('../motor/mecanicas')[spec.mecanica];
   if(!M) throw Error('Plugin desconocido');
   const partes = {

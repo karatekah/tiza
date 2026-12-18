@@ -1,6 +1,6 @@
 {
   "name": "tiza",
-  "version": "0.7.0",
+  "version": "1.0.0-rc.1",
   "private": true,
   "description": "Agentes que configuran, juegan, miden y corrigen un motor fijo de minijuegos educativos",
   "scripts": {
@@ -12,7 +12,7 @@
     "test:unit": "node --test \"pruebas/unit/*.test.js\"",
     "test:integration": "node --test --test-concurrency=1 \"pruebas/integration/*.test.js\" && node pruebas/todo.js && node pruebas/falsos.js && node pruebas/portada.js",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "npm run typecheck && npm run test:unit && npm run test:property && npm run test:integration",
+    "test": "npm run lint && npm run typecheck && npm run test:unit && npm run test:property && npm run test:integration",
     "test:external": "node pruebas/demo.js",
     "benchmark": "node pruebas/benchmark.js",
     "benchmark:simulation": "node pruebas/benchmark.js simulation",
@@ -23,7 +23,10 @@
     "test:nightly": "node pruebas/properties.js 1000",
     "build": "node scripts/build.js",
     "crear:spec": "node scripts/crear-spec.js",
-    "reproducir": "node pruebas/reproducir.js"
+    "reproducir": "node pruebas/reproducir.js",
+    "lint": "eslint src api pruebas scripts",
+    "test:browser": "node --test --test-concurrency=1 \"pruebas/integration/*.test.js\"",
+    "release": "node scripts/release.js"
   },
   "license": "MIT",
   "dependencies": {
@@ -36,6 +39,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
     "fast-check": "^4.11.1",
     "typescript": "^5.9.3"
   },

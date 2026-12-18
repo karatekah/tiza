@@ -1,13 +1,19 @@
 name: Tiza Engine
 on:
-  push:
   pull_request:
+  push:
+  schedule:
+    - cron: '25 6 * * *'
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  test:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       PLAYWRIGHT_BUNDLED: '1'
+      TIZA_SIN_ENV: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,4 +22,28 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run test:unit
+      - run: npm run test:replay
+      - if: github.event_name != 'schedule'
+        run: npm run test:property
+      - if: github.event_name == 'schedule'
+        run: npm run test:nightly
+      - run: npm run test:integration
+      - run: npm run benchmark:bundle
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: casos-reducidos
+          path: salidas/corpus/*.json
+          if-no-files-found: ignore
+      - if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        run: npm run release
+      - if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tiza-release-candidate
+          path: .tiza/release/*
+          include-hidden-files: true
