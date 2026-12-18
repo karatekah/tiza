@@ -40,6 +40,7 @@ async function disenar(entrada, opciones) {
     ].join('\n');
 
   const r = await proveedor.generar({
+    soloLocal:op.soloLocal===true,
     sistema: solicitud ? 'Repara sólo los valores relacionados con los fallos. Devuelve baseHash, reason y operations replace. En value codifica cada escalar con JSON.stringify.' : SISTEMA,
     usuario, esquema: solicitud ? solicitud.schema : M.esquema, temperatura: reparacion ? 0.2 : 0.5, limiteMs: op.limiteMs,
     alReintento: op.alReintento, simulado: { rol: 'disenador', contrato, reparacion }
@@ -49,6 +50,18 @@ async function disenar(entrada, opciones) {
     cambio = r.simulado ? patch.proposal(reparacion.specAnterior,r.json) : {
       ...r.json, operations:r.json.operations.map(o=>({...o,value:JSON.parse(o.value)}))
     };
+  }
+  if (op.soloLocal && cambio?.operations.length > 1) {
+    // Un ejemplo puede diferir también en parámetros correctos del generador.
+    // Admitir sólo una sustitución que repare la configuración por sí sola.
+    const {validar_spec}=require('../herramientas/validar_spec');
+    const base=reparacion.specAnterior;
+    const single=cambio.operations.find(operation=>{
+      const candidate=patch.applyPatch(base,{...cambio,operations:[operation]});
+      return validar_spec(candidate).pasa;
+    });
+    if(!single)throw Error('No se encontró un parche local de un solo campo');
+    cambio={...cambio,operations:[single]};
   }
   const spec = reparacion ? patch.applyPatch(reparacion.specAnterior,cambio) : r.json;
   if (!spec || typeof spec !== 'object' || Array.isArray(spec)) throw new Error('el Diseñador no devolvió un objeto de spec');

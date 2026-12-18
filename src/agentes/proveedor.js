@@ -516,7 +516,7 @@ function generarSimulado(pedido) {
 // `limiteMs` (presupuesto de tiempo de esta llamada), `temperatura`, `alReintento(info)`.
 async function generar(pedido) {
   const inicio = Date.now();
-  const orden = clavesDisponibles();
+  const orden = pedido.soloLocal ? [] : clavesDisponibles();
   if (!orden.length) {
     const r = generarSimulado(pedido);
     r.ms = Date.now() - inicio;

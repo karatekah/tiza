@@ -63,4 +63,4 @@ function smoke(spec){
     }
   });
 }
-module.exports={profiles,scenario,invariants,regression,smoke};
+module.exports={profiles,policy,scenario,invariants,regression,smoke};

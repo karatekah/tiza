@@ -7,7 +7,7 @@ const {scenario,profiles}=require('../src/motor/replay/scenarios');
 const {validar_spec}=require('../src/herramientas/validar_spec');
 const {proposal,applyPatch}=require('../src/orquestador/stages/patch');
 const {stable}=require('../src/motor/replay/serializer');
-const {classify}=require('../src/orquestador/retry-policy');
+const {diagnose}=require('../src/orquestador/stages/repair-case');
 const {compareReplay,replayGame}=require('../src/motor/replay');
 const runs=Number(process.argv[2]||100);
 const seed=Number(process.env.TIZA_SEED||20261218);
@@ -46,23 +46,32 @@ function run(tema,input,capture={}){
   const trace=scenario(spec,{profile,keys,limit},trace=>{capture.trace=trace;});
   assert.ok(compareReplay(trace,replayGame(repaired,trace)).deterministic);
 }
-function check(tema){
-  const property=fc.property(fc.record({fields:fields[tema],actions}),c=>run(tema,{...c.fields,actions:c.actions}));
-  const report=fc.check(property,{numRuns:runs,seed,path:process.env.TIZA_PATH||''});
-  if(!report.failed){console.log(tema+' · '+report.numRuns+' escenarios · semilla '+seed);return;}
+async function check(tema,options={}){
+  const arbitrary=options.arbitrary || fc.record({fields:fields[tema],actions});
+  const property=fc.property(arbitrary,c=>run(tema,{...c.fields,actions:c.actions}));
+  const report=fc.check(property,{numRuns:options.numRuns??runs,seed:options.seed??seed,path:options.path??''});
+  if(!report.failed)return null;
   const [c]=report.counterexample;
-  const capture={tema,seed:report.seed,path:report.counterexamplePath,input:{...c.fields,actions:c.actions}};
+  const capture={tema,seed:report.seed,path:report.counterexamplePath,shrinks:report.numShrinks,
+    input:{...c.fields,actions:c.actions}};
   try{run(tema,capture.input,capture);}catch(e){capture.error=e.message;}
-  capture.clase=capture.fallas?.length?classify(capture.fallas[0]):'motor';
-  const dir=path.join('salidas','corpus');
-  fs.mkdirSync(dir,{recursive:true});
-  fs.writeFileSync(path.join(dir,tema+'-'+seed+'.json'),JSON.stringify(capture,null,2));
-  console.error(tema,report.seed,report.counterexamplePath,report.numShrinks,capture.error);
-  process.exitCode=1;
+  await diagnose(capture);
+  return capture;
 }
-if(require.main===module){
+async function main(){
   if(process.env.TIZA_TEMA&&!Object.hasOwn(fields,process.env.TIZA_TEMA))throw Error('Tema desconocido');
   if(!Number.isSafeInteger(runs)||runs<1)throw Error('Número de escenarios inválido');
-  for(const tema of Object.keys(fields))if(!process.env.TIZA_TEMA||process.env.TIZA_TEMA===tema)check(tema);
+  for(const tema of Object.keys(fields)){
+    if(process.env.TIZA_TEMA&&process.env.TIZA_TEMA!==tema)continue;
+    const capture=await check(tema,{path:process.env.TIZA_PATH});
+    if(!capture){console.log(tema+' · '+runs+' escenarios · semilla '+seed);continue;}
+    const dir=path.join('salidas','corpus');
+    fs.mkdirSync(dir,{recursive:true});
+    fs.writeFileSync(path.join(dir,tema+'-'+seed+'.json'),JSON.stringify(capture,null,2));
+    console.error(tema,seed,capture.path,capture.shrinks,capture.error);
+    // Una propuesta verificada nunca oculta el contraejemplo original en CI.
+    process.exitCode=1;
+  }
 }
-module.exports={run};
+if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});
+module.exports={run,check};
