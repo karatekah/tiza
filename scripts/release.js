@@ -14,6 +14,12 @@ function checkVersion(pkg,lock,tag){
   return version;
 }
 
+function archive(head,name,file,cwd=process.cwd()){
+  // Conservar los bytes del commit y evitar diferencias entre versiones de zlib.
+  execFileSync('git',['-c','core.autocrlf=false','archive','--format=zip','-0','--prefix='+name+'/', '--output='+file,head],
+    {cwd,env:{...process.env,TZ:'UTC'}});
+}
+
 function release(){
   const head=git('rev-parse','HEAD');
   const load=file=>JSON.parse(git('show',head+':'+file));
@@ -26,10 +32,10 @@ function release(){
   fs.mkdirSync(out,{recursive:true});
   const name='tiza-'+version;
   const file=path.join(out,name+'.zip');
-  git('archive','--format=zip','--prefix='+name+'/', '--output='+file,head);
+  archive(head,name,file);
   const sum=sha256(fs.readFileSync(file)).slice(7)+'  '+name+'.zip\n';
   fs.writeFileSync(file+'.sha256',sum);
   console.log(head,sum.trim());
 }
 if(require.main===module)release();
-module.exports={checkVersion};
+module.exports={checkVersion,archive};
