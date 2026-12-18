@@ -30,9 +30,9 @@ The form accepts 600 characters. The local server returns 400 for an empty or ov
 `crearJuego(pedido, { id, dir, alEvento, urlDe, demo })` returns a promise. The options control where files go and how results reach the client. Each event includes `t`, `etapa` and `texto_docente`. Some stages also include `tipo` and `datos`.
 
 1. The [planner](../src/agentes/planificador.js) writes `contrato.json` with the grade, objective, mechanic, controls, win condition, reference data, misconceptions and checks.
-2. The [designer](../src/agentes/disenador.js) supplies JSON configuration for the fixed engine. Each attempt produces `spec-N.json`.
-3. The tools validate and simulate the game. The bot tries to win and a second run receives no input. The report combines checks by `id`. A blocking failure stops that version before packaging.
-4. The packager embeds Planck, the mechanics, the core, the configuration and artwork in one HTML file. Playwright uses a controlled clock, keyboard and mouse to test rendering, controls, victory, console errors and network activity. It captures the start, gameplay and final screens.
+2. The [designer](../src/agentes/disenador.js) supplies JSON configuration for the selected plugin. Each attempt produces `spec-N.json`.
+3. The tools validate and simulate the game. The bot tries to win and a second run receives no input. The report identifies checks by stage and ID. A blocking failure stops that version before packaging.
+4. The packager embeds the selected plugin, its dependencies, the core, the configuration and artwork in one HTML file. Playwright uses a controlled clock, keyboard and mouse to test rendering, controls, victory, console errors and network activity. It captures the start, gameplay and final screens.
 5. The [evaluator](../src/agentes/evaluador.js) reviews the content when a model and enough time are available. Only the Gemini integration accepts screenshots. Simulated mode skips model review.
 6. The loop accepts a version that passes blocking checks and has no serious content findings. It allows up to three repairs after the first attempt. The designer receives the base configuration and prioritized failures. In simulated mode it restores the example values.
 7. If issues remain, the loop can choose an eligible earlier version with no serious accuracy issues or test a fallback example. A missing essential tool or a failed fallback can end the run with `estado: "error"`.
@@ -78,3 +78,7 @@ Validation, simulation, browser testing and delivery verification return `pasa` 
 - **Vercel.** [`api/juego.js`](../api/juego.js) rebuilds `/juegos/<tema>` and `/descargas/<tema>.html` from the template. Valid topics are `gravedad` and `frijol`. The optional `grado` parameter accepts values such as `3.º de primaria`. The request function sends screenshots inline and deletes the temporary directory when finished.
 
 Locally, `salidas/<id>/` contains `registro.jsonl`, per-attempt reports and files, the selected `spec.json` and `resultado.json`. Status moves from `en_curso` to `listo` or `error`. Before sharing, check `url_jugar`, `url_descarga`, `respaldo`, `version_entregada`, `nota` and `informe.no_ejecutadas`. A `listo` result can include warnings. `entrega_verificada` is `true` on a successful final check, `false` on failure and `null` if skipped. `revisado_por_modelo` indicates whether a model reviewed the game.
+
+## Engine 1.0
+
+The [engineering guide](ENGINE.md) and [detailed contract](CONTRATO.md) cover the SQLite server, JSON Patch, versioned replay, metrics and local-only generation. A failed publication clears the URL and QR code and preserves the verified offline file.

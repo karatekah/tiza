@@ -54,6 +54,10 @@ node src/agentes/bucle.js "Un juego sobre el ciclo de vida del frijol para mis a
 
 The command prints the run directory under `salidas/`. Open the HTML file directly or keep the server running to use the local link.
 
+## Other topics
+
+Bean and Gravity are public examples. Run `npm run crear:spec -- my-game.json` to verify a local configuration without API keys. Each configuration uses the schema of an installed plugin. New mechanics supply their own rules, renderer, bot and checks. See the [engineering guide](docs/ENGINE.md).
+
 ## How Tiza works
 
 The planner selects a learning goal and a game mechanic. The designer supplies JSON rules to a fixed JavaScript engine. The bot tries to win and a separate run checks that waiting alone cannot win. With a model configured, an evaluator can review the content.
@@ -76,7 +80,7 @@ flowchart TD
 | --- | --- | --- |
 | Public demo | Two templates, grade from the request | Vercel rebuilds the game from the topic and grade. |
 | Local without keys | Keywords select an example. A simulated repair restores its rules. | Local server and offline file by default. |
-| Local with model keys | The planner, designer and evaluator can call configured providers. The engine still supports two mechanics. | Same local flow, with optional Firebase Hosting. |
+| Local with model keys | The planner, designer and evaluator can call configured providers. The registry supplies the available mechanics. | Same local flow, with optional Firebase Hosting. |
 
 For optional configuration, copy [`.env.example`](.env.example) to `.env` if the file does not already exist. The local process tries configured providers in order — Gemini, Cerebras, then OpenRouter. Keep credentials out of the public demo. Only the downloaded game runs offline. The public service needs a connection to prepare and share it.
 

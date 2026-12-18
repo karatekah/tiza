@@ -40,60 +40,26 @@ SIMULADO_FALLO=1 node src/agentes/bucle.js "Un juego sobre el ciclo de vida del 
 ```
 
 1. Confirma que la consola indica **modo simulado (sin modelo)**. El proveedor cambia una regla del primer intento para provocar un fallo bloqueante. Con el ejemplo actual, marca el agua como incorrecta en la germinación.
-2. En la carpeta `salidas/<id>/` que imprime el comando, abre `informe-1.json`. Dos comprobaciones fallan entre 89. Una detecta que falta agua y la otra detecta la contradicción con la [hoja de referencia](../datos/hoja-frijol.json). El proceso se detiene antes de empaquetar esa versión.
-3. Compara `spec-1.json` y `spec-2.json`. El proveedor simulado restaura el ejemplo. En `informe-2.json` pasan las mismas 89 comprobaciones y se añaden 14 del navegador. El segundo informe contiene 103 en total.
-4. Revisa `resultado.json`. La versión entregada es la 2, con `respaldo: false`, `llamadas_a_modelo: 0` y `entrega_verificada: true`. El registro de decisiones está en `registro.jsonl`.
+2. Examina `informe-1.json`. La opción del agua entra en contradicción con la hoja de referencia. Validación y simulación pueden reportar el mismo fallo en etapas diferentes.
+3. Compara `spec-1.json` y `spec-2.json` con `patch-2.json`. El cambio debe corregir la opción sin reemplazar todo el juego. `escenario-2.json` documenta la reproducción de las entradas antiguas en la versión candidata.
+4. Comprueba en `resultado.json` que la versión 2 se entregó sin respaldo ni llamadas al modelo.
 
-Para verificar la comparación por identificador, guarda este bloque como `comparar.cjs` en una carpeta temporal. Ejecuta `node ruta/al/comparar.cjs salidas/ID` desde la raíz, sustituyendo ambas rutas por las reales. El resultado esperado es `common: 89`, `failures: [2, 0]` y `extra: 14`.
-
-```js
-const assert = require('node:assert/strict')
-const fs = require('node:fs')
-const path = require('node:path')
-const dir = process.argv[2]
-const read = name => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'))
-const first = read('informe-1.json').pruebas
-const second = read('informe-2.json').pruebas
-const result = read('resultado.json')
-const before = new Map(first.map(p => [p.id, p]))
-const after = new Map(second.map(p => [p.id, p]))
-assert.equal(before.size, first.length)
-assert.equal(after.size, second.length)
-assert.equal(before.size, 89)
-const failed = first.filter(p => !p.pasa).map(p => p.id).sort()
-assert.deepEqual(failed, [
-  'frijol_condiciones_coherentes_con_hoja',
-  'frijol_germinacion_agua_aire_temperatura'
-])
-for (const id of before.keys()) assert.equal(after.get(id)?.pasa, true, id)
-assert.equal(result.simulado, true)
-assert.equal(result.llamadas_a_modelo, 0)
-assert.equal(result.version_entregada, 2)
-assert.equal(result.respaldo, false)
-assert.equal(result.entrega_verificada, true)
-console.log({ common: before.size, failures: [failed.length, 0], extra: after.size - before.size })
-```
-
-## Interpretar las cifras
-
-Los **2 fallos que bajan a 0** corresponden a las mismas reglas y simulaciones locales. La prueba mide la detección y corrección de un defecto provocado. En este modo la corrección recupera la plantilla original.
-
-En la ejecución pública del frijol, las **115 comprobaciones** incluyen 89 de validación y simulación, 14 del navegador, 6 del archivo y 6 del enlace. El bot acertó 13 elecciones de cuidado y 6 posiciones del ciclo, sin errores. La prueba `no_gana_sin_jugar` confirmó que la partida sin entradas seguía en curso. Los recuentos corresponden a estas versiones de los ejemplos y pueden cambiar al añadir pruebas.
+El caso automatizado está en [workflow.test.js](../pruebas/integration/workflow.test.js). Verifica también que un enlace fallido deje intacta la descarga y que reanudar conserve la publicación ya confirmada. Los recuentos históricos de la tabla anterior pertenecen a la demo de diciembre de 2026. Para comparar informes actuales, usa la pareja `etapa` e `id`.
 
 ## Diagnóstico
 
 - **No se abre el navegador.** Comprueba que Chrome esté instalado o que Windows disponga de Edge. Para aislar un ejemplo usa `node pruebas/todo.js specs/ejemplo-frijol.json`. Revisa `salidas/pruebas/ejemplo-frijol/capturas/`.
-- **Solo hay un intento.** Verifica que `SIMULADO_FALLO=1` esté activo en el proceso y que no haya claves. Busca la nota del diseñador en `registro.jsonl`.
+- **Solo hay un intento.** Verifica que `SIMULADO_FALLO=1` esté activo en el proceso y que no haya claves. Consulta la decisión en `registro.jsonl` y los campos de `resultado.json`.
 - **El QR local no funciona en un teléfono.** Comprueba `BASE_URL` y la conectividad al servidor. Desde la consola local se verifica el archivo. Los pedidos del servidor también comprueban la URL cuando está disponible.
 - **El juego figura como listo con avisos.** Revisa `nota`, `informe.no_ejecutadas`, `revisado_por_modelo` y `entrega_verificada` antes de usarlo en clase.
 
 ## Pruebas automáticas con Node 24
 
-Ejecuta `npm ci` y `npm test`. Las pruebas unitarias usan `npm run test:unit`. Las de integración usan `npm run test:integration` y requieren Chrome o Edge local. Con Chromium de Playwright usa `npx playwright install chromium` y establece `PLAYWRIGHT_BUNDLED=1`. La comprobación de una demo desplegada se ejecuta aparte con `npm run test:external`.
+Ejecuta `npm ci` y `npm test`. Las pruebas unitarias usan `npm run test:unit`. Las de integración usan `npm run test:integration` y requieren Chrome o Edge local. Con Chromium de Playwright usa `npx playwright install chromium` y establece `PLAYWRIGHT_BUNDLED=1`. La comprobación de una demo desplegada se ejecuta aparte con `npm run test:external -- https://tu-demo.example`, usando el origen del despliegue que se quiera comprobar.
 
 ## Replay v1 (0.2.0)
 
-`npm run test:replay` repite cada referencia cien veces sin bot durante el replay. `node --test pruebas/integration/replay.test.js` contrasta los mismos pasos con la mecánica incluida en el HTML. Una modificación, eliminación o desplazamiento de entrada debe indicar el primer tick afectado.
+`npm run test:replay` repite cada referencia cien veces en Node y en Chromium sin bot durante el replay. `node --test pruebas/integration/replay.test.js` contrasta los mismos pasos con la mecánica incluida en el HTML. Una modificación, eliminación o desplazamiento de entrada debe indicar el primer tick afectado.
 
 ## Plugins y controles (0.3.0)
 

@@ -40,45 +40,11 @@ SIMULADO_FALLO=1 node src/agentes/bucle.js "Un juego sobre el ciclo de vida del 
 ```
 
 1. Look for **modo simulado (sin modelo)** in the console. The simulated provider changes a rule to trigger a blocking failure on the first attempt. In the current example, it marks water as incorrect during germination.
-2. Open `informe-1.json` in the `salidas/<id>/` directory printed by the command. Two of 89 checks fail. One detects missing water and the other detects a contradiction with the [reference data](../datos/hoja-frijol.json). The pipeline stops before packaging this version.
-3. Compare `spec-1.json` with `spec-2.json`. The simulated provider restores the example. In `informe-2.json` the same 89 checks pass and 14 browser checks run, bringing the total to 103.
-4. Inspect `resultado.json`. Version 2 was delivered with `respaldo: false`, `llamadas_a_modelo: 0` and `entrega_verificada: true`. See `registro.jsonl` for the decision log.
+2. Read `informe-1.json`. Validation and simulation may report the same failure in separate stages. Compare checks by stage and ID.
+3. Compare the first two configurations, `patch-2.json` and `escenario-2.json` to confirm that the patch changed the intended field and replayed the previous inputs.
+4. Check that version 2 passed without fallback or model calls. See [workflow.test.js](../pruebas/integration/workflow.test.js).
 
-To compare checks by ID, save this block as `compare.cjs` in a temporary directory. From the repository root, run `node path/to/compare.cjs salidas/ID` with the actual paths. Expect `common: 89`, `failures: [2, 0]` and `extra: 14`.
-
-```js
-const assert = require('node:assert/strict')
-const fs = require('node:fs')
-const path = require('node:path')
-const dir = process.argv[2]
-const read = name => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'))
-const first = read('informe-1.json').pruebas
-const second = read('informe-2.json').pruebas
-const result = read('resultado.json')
-const before = new Map(first.map(p => [p.id, p]))
-const after = new Map(second.map(p => [p.id, p]))
-assert.equal(before.size, first.length)
-assert.equal(after.size, second.length)
-assert.equal(before.size, 89)
-const failed = first.filter(p => !p.pasa).map(p => p.id).sort()
-assert.deepEqual(failed, [
-  'frijol_condiciones_coherentes_con_hoja',
-  'frijol_germinacion_agua_aire_temperatura'
-])
-for (const id of before.keys()) assert.equal(after.get(id)?.pasa, true, id)
-assert.equal(result.simulado, true)
-assert.equal(result.llamadas_a_modelo, 0)
-assert.equal(result.version_entregada, 2)
-assert.equal(result.respaldo, false)
-assert.equal(result.entrega_verificada, true)
-console.log({ common: before.size, failures: [failed.length, 0], extra: after.size - before.size })
-```
-
-## Interpreting the counts
-
-The drop from **2 failures to 0** covers the same local rules and simulations. The test measures detection and correction of an injected fault. In this mode the repair restores the original template.
-
-The public bean run included **115 checks** — 89 for validation and simulation, 14 in the browser, 6 for the file and 6 for the URL. The bot made 13 correct care choices and placed all 6 stages in order with no mistakes. The `no_gana_sin_jugar` check confirmed that the idle game remained in progress. These totals describe the tested examples and can change as checks are added.
+Run `npm test` for lint, type checks, unit, property, browser and offline tests. Use `npm run test:replay` for 100 repeats per mechanic across Node and Chromium. The [engineering guide](ENGINE.md) covers recovery and release.
 
 ## Troubleshooting
 

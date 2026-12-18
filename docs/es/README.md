@@ -54,6 +54,10 @@ node src/agentes/bucle.js "Un juego sobre el ciclo de vida del frijol para mis a
 
 El comando muestra la carpeta de la ejecución dentro de `salidas/`. Puedes abrir el HTML directamente o mantener el servidor activo para usar el enlace local.
 
+## Otras temáticas
+
+Frijol y Gravedad son ejemplos públicos. Para comprobar un juego propio sin cargar claves, usa `npm run crear:spec -- mi-juego.json`. La configuración debe ajustarse al esquema de un plugin instalado. Una nueva mecánica requiere sus reglas, dibujo, bot y validadores. Consulta la [guía de ingeniería](../ENGINE.md).
+
 ## Cómo funciona Tiza
 
 El planificador elige el objetivo de aprendizaje y la mecánica. El diseñador configura un motor fijo de JavaScript mediante reglas en JSON. El bot intenta ganar y una partida independiente comprueba que esperar sin jugar no da la victoria. Con un modelo configurado, el evaluador puede revisar el contenido.
@@ -76,7 +80,7 @@ flowchart TD
 | --- | --- | --- |
 | Demo pública | Dos plantillas y el grado del pedido. | Vercel reconstruye el juego a partir del tema y el grado. |
 | Local sin claves | Las palabras clave seleccionan un ejemplo. Una reparación simulada restaura sus reglas. | Servidor local y archivo sin conexión de forma predeterminada. |
-| Local con claves de modelo | El planificador, el diseñador y el evaluador pueden consultar a los proveedores configurados. El motor mantiene las dos mecánicas. | Mismo flujo local, con Firebase Hosting opcional. |
+| Local con claves de modelo | El planificador, el diseñador y el evaluador pueden consultar a los proveedores configurados. El registro define las mecánicas disponibles. | Mismo flujo local, con Firebase Hosting opcional. |
 
 Para ajustar la configuración, copia [`.env.example`](../../.env.example) a `.env` si todavía no existe. El proceso local prueba los proveedores configurados en este orden — Gemini, Cerebras y OpenRouter. Mantén las credenciales fuera de la demo pública. El juego descargado funciona sin internet. El servicio público necesita conexión para prepararlo y compartirlo.
 
