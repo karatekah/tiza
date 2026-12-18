@@ -23,9 +23,15 @@ function summary(list) {
   return {reparaciones:repairs.length,porcentajeReparadas:repairs.length?100*repairs.filter(m=>m.aceptada).length/repairs.length:null,
     porcentajeCache:cache.length?100*cache.filter(m=>m.origen==='cache').length/cache.length:null,
     p50:q(.5),p95:q(.95),p99:q(.99),fallosPorPlugin:byPlugin,
-    tokens:list.reduce((m,e)=>{if(e.proveedor)m[e.proveedor]=(m[e.proveedor]||0)+e.tokens;return m;},{}),
+    tokens:list.reduce((m,e)=>{if(e.proveedor && e.origen==='ejecucion')m[e.proveedor]=(m[e.proveedor]||0)+e.tokens;return m;},{}),
     cacheHits:list.filter(e=>e.origen==='cache').length,
     divergencias:list.filter(e=>e.divergencia).length,regresiones:list.filter(e=>e.regresion).length,
     rssMax:Math.max(0,...list.map(e=>e.rss))};
 }
-module.exports={start,finish,summary};
+// El historial de trabajo completo vive en el almacén del pedido. El log
+// técnico nunca copia prompts, configuraciones, capturas, mensajes ni URLs.
+function logEvent({t,hora,etapa,tipo,datos}){
+  const {intento,version,decision}=datos||{};
+  return {t,hora,etapa,tipo,datos:{intento,version,decision}};
+}
+module.exports={start,finish,summary,logEvent};

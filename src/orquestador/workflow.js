@@ -16,6 +16,7 @@ const { disenar } = require('../agentes/disenador');
 const { evaluar } = require('../agentes/evaluador');
 
 const {Execution}=require('./context');
+const {logEvent}=require('./telemetry');
 const {MAX_REPARACIONES,classify,budget}=require('./retry-policy');
 const {createTools}=require('./stages/tools');
 const {hash}=require('../motor/replay/serializer');
@@ -72,13 +73,13 @@ async function crearJuego(pedido, opciones) {
     if (simulado) { evento.texto_docente = texto + ' — ' + proveedor.MARCA_SIMULADO; evento.simulado = true; }
     if (tipo) evento.tipo = tipo;
     if (datos !== undefined) evento.datos = datos;
-    try { fs.appendFileSync(rutaRegistro, JSON.stringify(evento) + '\n'); } catch (e) { /* el registro en disco no debe tumbar el pedido */ }
+    try { fs.appendFileSync(rutaRegistro, JSON.stringify(logEvent(evento)) + '\n'); } catch (e) { /* el registro en disco no debe tumbar el pedido */ }
     if (typeof op.alEvento === 'function') { try { op.alEvento(evento); } catch (e) { /* un oyente roto no detiene el bucle */ } }
     return evento;
   }
 
   function sumarUso(etapa, r) {
-    if (!r || !r.uso) return;
+    if (!r || !r.uso || ctx.metrics.at(-1)?.origen!=='ejecucion') return;
     // `llamadas` cuenta solo llamadas reales a un modelo; las respuestas simuladas van aparte.
     uso.entrada += r.uso.entrada || 0; uso.salida += r.uso.salida || 0;
     const e = uso.por_etapa[etapa] || (uso.por_etapa[etapa] = { entrada: 0, salida: 0, llamadas: 0, ms: 0 });

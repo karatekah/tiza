@@ -58,7 +58,7 @@ class Execution {
           if(cache && this.cache && metric.origen==='ejecucion') this.cache.put(key,value);
         }
       }
-      if(result?.uso) {
+      if(result?.uso && metric.origen==='ejecucion') {
         metric.tokens=(result.uso.entrada||0)+(result.uso.salida||0);
         metric.proveedor=result.proveedor;
       }
@@ -71,7 +71,8 @@ class Execution {
       metric.durationMs=Math.round((performance.now()-start)*100)/100;
       metric.rss=process.memoryUsage().rss;
       this.metrics.push(metric);
-      span.setAttributes({status:metric.status,origen:metric.origen,rss:metric.rss,tokens:metric.tokens||0});
+      span.setAttributes({status:metric.status,origen:metric.origen,rss:metric.rss,tokens:metric.tokens||0,
+        plugin:metric.plugin||'',proveedor:metric.proveedor||'',divergencia:!!metric.divergencia});
       telemetry.finish(span,metric.status==='passed');
       fs.appendFileSync(path.join(this.dir,'metricas.jsonl'),JSON.stringify(metric)+'\n');
       this.op.onMetric?.(metric);
