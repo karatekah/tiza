@@ -129,7 +129,7 @@ function simular_partida(spec, opciones) {
     // Determinismo: repetir la partida del bot debe dar exactamente lo mismo.
     const c = pasada(M, spec, deps, { conBot: true, topePasos });
     const igual = !c.error && c.pasos === a.pasos && JSON.stringify(c.estado) === JSON.stringify(a.estado);
-    pruebas.push(prueba('determinista', igual, false, 'dos partidas del bot idénticas', igual ? 'idénticas' : { pasos: [a.pasos, c.pasos], fase: [faseA, c.estado && c.estado.fase] }, igual ? '' : 'La lógica no es determinista (¿usa Math.random o Date.now?).'));
+    pruebas.push(prueba('determinista', igual, true, 'dos partidas del bot idénticas', igual ? 'idénticas' : { pasos: [a.pasos, c.pasos], fase: [faseA, c.estado && c.estado.fase] }, igual ? '' : 'La lógica no es determinista (¿usa Math.random o Date.now?).'));
     // Contrafactual: la primera entrada del bot debe cambiar el estado frente a no aplicarla.
     if (a.entradas > 0) {
       const con = pasada(M, spec, deps, { conBot: true, topePasos, pasosTrasEntrada: 6, aplicarHasta: 1 });
@@ -146,6 +146,9 @@ function simular_partida(spec, opciones) {
     } catch (e) {
       pruebas.push(prueba('verificar_sin_excepciones', false, true, 'M.verificar termina sin lanzar', String((e && e.message) || e), 'La verificación educativa lanzó una excepción.'));
     }
+  }
+  if(op.grabar && !a.error && M.manifest && !pruebas.some(c=>c.bloqueante&&!c.pasa)){
+    pruebas.push(...require('../motor/replay/scenarios').smoke(spec));
   }
   return fin({ trace: !a.error && sink ? sink.finish(a.pasos,ef) : undefined, mediciones: (ef && ef.mediciones) || {}, estadoFinal: ef || null, pasos: a.pasos, entradas: a.entradas });
 }

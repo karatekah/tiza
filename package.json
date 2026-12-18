@@ -1,6 +1,6 @@
 {
   "name": "tiza",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Agentes que configuran, juegan, miden y corrigen un motor fijo de minijuegos educativos",
   "scripts": {
@@ -12,15 +12,18 @@
     "test:unit": "node --test \"pruebas/unit/*.test.js\"",
     "test:integration": "node --test --test-concurrency=1 \"pruebas/integration/*.test.js\" && node pruebas/todo.js && node pruebas/falsos.js && node pruebas/portada.js",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "npm run typecheck && npm run test:unit && npm run test:integration",
+    "test": "npm run typecheck && npm run test:unit && npm run test:property && npm run test:integration",
     "test:external": "node pruebas/demo.js",
     "benchmark": "node pruebas/benchmark.js",
     "benchmark:simulation": "node pruebas/benchmark.js simulation",
     "benchmark:bundle": "node pruebas/benchmark.js bundle",
     "benchmark:browser": "node pruebas/benchmark.js browser",
     "test:replay": "node pruebas/repetir.js",
+    "test:property": "node pruebas/properties.js 100",
+    "test:nightly": "node pruebas/properties.js 1000",
     "build": "node scripts/build.js",
-    "crear:spec": "node scripts/crear-spec.js"
+    "crear:spec": "node scripts/crear-spec.js",
+    "reproducir": "node pruebas/reproducir.js"
   },
   "license": "MIT",
   "dependencies": {

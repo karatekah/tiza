@@ -98,3 +98,7 @@ El registro descubre directorios de `src/motor/plugins` con manifiesto 1.x y dep
 ## Plantillas y caché (0.5.0)
 
 `npm run crear:spec -- ./mi-juego.json` usa el esquema de un plugin registrado y genera sólo el HTML local verificado, sin pedir ni cargar credenciales. El equivalente en JavaScript es `crearJuego(titulo,{spec,soloArchivo:true})`. No reemplaza una configuración inválida por otra temática. `src/demo/catalogo.js` limita la demo pública a sus ejemplos autorizados. El motor acepta otras temáticas y plugins locales. Los resultados compatibles se reutilizan por contenido, excepto la comprobación de enlaces publicados.
+
+## Pruebas por propiedades (0.6.0)
+
+La generación con `grabar:true` evalúa el bot ideal y cinco perfiles de control antes del navegador. Un fallo de determinismo o de integridad del motor bloquea la entrega. Los defectos de configuración detectados al validar o simular se entregan al reparador con las pruebas y la evidencia disponible. La campaña de desarrollo usa `fast-check` sin llamar al modelo.

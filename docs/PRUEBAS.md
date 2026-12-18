@@ -106,3 +106,7 @@ Ejecuta `npm ci` y `npm test`. Las pruebas unitarias usan `npm run test:unit`. L
 ## Plantillas y caché (0.5.0)
 
 `npm run build` prepara plantillas de la demo, con y sin grado. La integración de plantillas usa un tema sintético de números pares sin servicios externos. `npm run benchmark`, `benchmark:simulation`, `benchmark:bundle` y `benchmark:browser` miden series locales por juego. Cambia `TIZA_SAMPLES` para aumentar el número de pares. Los tiempos en caliente requieren caché válida y excluyen la disponibilidad de URLs.
+
+## Pruebas por propiedades (0.6.0)
+
+`npm run test:property` genera 100 casos por plugin de referencia y `npm run test:nightly` genera 1.000. `TIZA_SEED`, `TIZA_TEMA` y `TIZA_PATH` permiten repetir una reducción. Los casos fallidos se guardan en `salidas/corpus/`. Ejecuta `npm run reproducir -- caso.json` para el caso reducido o `npm run reproducir -- spec.json replay.json` para una traza. Incorpora el caso confirmado y revisado en `pruebas/corpus/` para ejecutarlo con la suite unitaria. Los generadores reducen parámetros y entradas, manteniendo el esquema de cada plantilla.
