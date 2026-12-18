@@ -20,5 +20,10 @@ test('un directorio local adicional registra un plugin sin tocar el núcleo',t=>
   fs.mkdirSync(dir);
   fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify({...registry.cuida_y_ordena.manifest,id:'dummy'}));
   fs.writeFileSync(path.join(dir,'index.js'),"module.exports={nombre:'dummy',esquema:{},crear(){},validar(){},bot(){},entrada(){},verificar(){},dibujar(){}}");
-  assert.equal(require('../../src/motor/core/registry').registry(root).dummy.nombre,'dummy');
+  const dummy=require('../../src/motor/core/registry').registry(root).dummy;
+  assert.equal(dummy.nombre,'dummy');
+  const code=require('../../src/motor/core/bundle').bundle(dummy.manifest,root);
+  const context={};
+  require('node:vm').runInNewContext(code,context);
+  assert.equal(context.JUEGO_MECANICAS.dummy.nombre,'dummy');
 });

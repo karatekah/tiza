@@ -3,9 +3,11 @@ const path=require('node:path');
 const fs=require('node:fs');
 const {plugins}=require('./registry');
 // Sólo módulos locales del plugin registrado. Ninguna ruta procede de la spec.
-function bundle(manifest) {
-  const dir=path.join(plugins,manifest.id);
-  const modules=['shared','schema','validator','simulation','bot','renderer','index'];
+function bundle(manifest,root=plugins) {
+  if(!/^[a-z][a-z0-9_]*$/.test(manifest.id))throw Error('Identificador no permitido');
+  const dir=path.join(root,manifest.id);
+  const modules=['shared','schema','validator','simulation','bot','renderer','index']
+    .filter(name=>name==='index'||fs.existsSync(path.join(dir,name+'.js')));
   if (manifest.dependencies.includes('planck')) modules.unshift('../../physics/planck-adapter');
   const code=modules.map(name=>{
     const key=name.startsWith('.')?name:'./'+name;
