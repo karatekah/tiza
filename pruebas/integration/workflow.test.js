@@ -33,3 +33,15 @@ test('reparación acotada con recuperación de etapas y URL caída',async t=>{
   assert.equal(next.estado,'listo',next.nota);
   assert.ok(next.metricas.some(e=>e.etapa==='publicar' && e.origen==='checkpoint'));
 });
+
+test('sin navegador no hay archivo verificado ni enlace de publicación',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'tiza-nobrowser-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true}));
+  const spec=require('../fixtures/secuencia');
+  const result=await crearJuego(spec.titulo,{dir,spec,cacheDir:false,browserPool:{use(){throw Error('Navegador no disponible');}}});
+  assert.equal(result.estado,'error');
+  assert.equal(result.entrega_verificada,false);
+  assert.equal(result.resultados.archivo,false);
+  assert.equal(result.url_jugar,null);
+  assert.ok(result.informe.pruebas.some(c=>c.id==='herramienta_probar_juego'&&c.bloqueante&&!c.pasa));
+});
