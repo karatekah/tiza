@@ -73,6 +73,8 @@ Ejecuta `npm ci` y `npm test`. Las pruebas unitarias usan `npm run test:unit`. L
 
 `npm run build` prepara plantillas de la demo, con y sin grado. La integración de plantillas usa un tema sintético de números pares sin servicios externos. `npm run benchmark`, `benchmark:simulation`, `benchmark:bundle` y `benchmark:browser` miden series locales por juego. Cambia `TIZA_SAMPLES` para aumentar el número de pares. Los tiempos en caliente requieren caché válida y excluyen la disponibilidad de URLs.
 
+`npm run benchmark:cold -- --check` compara cada ejemplo con la etiqueta `v0.1.1` en un clon que contenga esa etiqueta. Instala Chromium de Playwright antes de ejecutarlo. Alterna el orden de la base y la candidata con procesos nuevos, los mismos ejemplos y dependencias, sin caché de resultados ni plantillas. Comprueba controles, capturas, victoria, reintento, consola, red y apertura offline. La candidata también exige paridad del replay. Guarda las muestras en `.tiza/bench-cold.json`. Con `--check` exige al menos un 50 % de reducción de la mediana para cada ejemplo. Para medir en un equipo compartido conviene repetir con más muestras y sin otras cargas.
+
 ## Pruebas por propiedades (0.6.0)
 
 `npm run test:property` genera 100 casos por plugin de referencia y `npm run test:nightly` genera 1.000. `TIZA_SEED`, `TIZA_TEMA` y `TIZA_PATH` permiten repetir una reducción. Los casos fallidos se guardan en `salidas/corpus/`. Ejecuta `npm run reproducir -- caso.json` para el caso reducido o `npm run reproducir -- spec.json replay.json` para una traza. Incorpora el caso confirmado y revisado en `pruebas/corpus/` para ejecutarlo con la suite unitaria. Los generadores reducen parámetros y entradas, manteniendo el esquema de cada plantilla.
@@ -80,3 +82,10 @@ Ejecuta `npm ci` y `npm test`. Las pruebas unitarias usan `npm run test:unit`. L
 ## Backend persistente (0.7.0)
 
 `node --test pruebas/unit/backend.test.js pruebas/integration/servidor.test.js` abre un directorio temporal, restaura un trabajo, ejecuta diez pedidos HTTP, cancela y reintenta, y comprueba métricas, versiones y replay. Los límites por defecto son dos trabajadores de simulación, dos pedidos activos y un navegador. Se ajustan con `TIZA_WORKERS`, `TIZA_AGENTES` y `TIZA_BROWSER`.
+
+## Comprobaciones de la candidata
+
+- `node --test pruebas/unit/fuzz-repair.test.js` fuerza un contraejemplo, comprueba su reducción y valida el parche local. El control negativo conserva el fallo del verificador sin llamar al diseñador.
+- `node --test pruebas/integration/provider.test.js` prueba el adaptador de Cerebras con respuestas HTTP simuladas, evidencia de replay y contabilidad de tokens. La prueba intercepta la red y usa una clave ficticia.
+- `node --test pruebas/integration/restart.test.js pruebas/unit/publication-recovery.test.js` detiene el proceso durante la verificación, reabre la misma base de datos y cuenta las publicaciones. También detecta archivos locales perdidos o modificados.
+- `node --test pruebas/unit/release.test.js` prueba que las versiones deban coincidir antes de distribuir. Desde un árbol limpio, `npm run release` crea el ZIP y su SHA-256. La prueba externa de la demo se ejecuta por separado con `npm run test:external -- https://tiza-karatekah.vercel.app`.

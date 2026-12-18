@@ -104,6 +104,7 @@ Los dos primeros comandos se ejecutan en local. El último envía pedidos a Verc
 
 ## Documentación
 
+- [Historial de versiones](../../CHANGELOG.md) y [mediciones de ingeniería](../PROGRESO.md).
 - [Contrato técnico](../CONTRATO.md) — API local y de Vercel, motor de juego, informes y publicación.
 - [Guía de pruebas](../PRUEBAS.md) — comandos, resultados esperados y solución de problemas.
 - [Créditos y fuentes educativas](../../CREDITS.md) — dependencias, ilustraciones y datos de referencia.

@@ -104,6 +104,7 @@ The first two commands run locally. The last sends requests to Vercel. See [how 
 
 ## Documentation
 
+- [Release history](CHANGELOG.md) and [engineering measurements](docs/PROGRESO.md).
 - [Technical contract](docs/technical-contract.md) — local and Vercel APIs, game engine, reports and publishing.
 - [Testing guide](docs/testing.md) — commands, expected results and troubleshooting.
 - [Credits and educational sources](CREDITS.md) — dependencies, artwork and reference data.
