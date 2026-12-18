@@ -90,3 +90,7 @@ En la ejecución pública del frijol, las **115 comprobaciones** incluyen 89 de 
 ## Pruebas automáticas con Node 24
 
 Ejecuta `npm ci` y `npm test`. Las pruebas unitarias usan `npm run test:unit`. Las de integración usan `npm run test:integration` y requieren Chrome o Edge local. Con Chromium de Playwright usa `npx playwright install chromium` y establece `PLAYWRIGHT_BUNDLED=1`. La comprobación de una demo desplegada se ejecuta aparte con `npm run test:external`.
+
+## Replay v1 (0.2.0)
+
+`npm run test:replay` repite cada referencia cien veces sin bot durante el replay. `node --test pruebas/integration/replay.test.js` contrasta los mismos pasos con la mecánica incluida en el HTML. Una modificación, eliminación o desplazamiento de entrada debe indicar el primer tick afectado.

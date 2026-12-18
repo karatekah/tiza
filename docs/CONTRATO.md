@@ -82,3 +82,7 @@ En local, `salidas/<id>/` contiene `registro.jsonl`, los informes y archivos por
 ## Verificación de entrega (0.1.1)
 
 Cada prueba se identifica por la pareja `etapa` e `id`. El adaptador de herramientas devuelve `success`, `status`, `durationMs`, `data`, `checks` y `errors`. Un informe incompleto, contradictorio o sin navegador bloquea la verificación. El resultado distingue `resultados.generacion`, `resultados.archivo` y `resultados.publicacion`. La publicación puede quedar en `null` si el servidor local está apagado. Una URL fallida se retira junto con su QR y se conserva la descarga local verificada.
+
+## Replay v1 (0.2.0)
+
+`src/motor/replay` exporta `recordGame(spec, options)`, `replayGame(spec, trace)`, `compareReplay(a,b)` y `compareInBrowser(page,spec,trace)`. Cada evento se aplica antes del paso `tick`, empezando por cero. Se guardan estado inicial, checkpoints cada 60 pasos, estado y tick finales y hashes SHA-256. Una configuración, versión, semilla o tasa de pasos incompatible impide reproducir. Los estados discretos exigen igualdad y las magnitudes físicas admiten error absoluto de 1e-9.

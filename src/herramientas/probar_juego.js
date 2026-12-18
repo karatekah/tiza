@@ -220,6 +220,10 @@ async function probar_juego(rutaHtml, opciones) {
     if (faltan.length || gancho.error) return fin();
     pruebas.push(prueba('fase_inicial', gancho.fase === 'inicio', false, "fase 'inicio' antes de pulsar Jugar", gancho.fase, gancho.fase === 'inicio' ? '' : 'El juego no espera al botón Jugar.'));
 
+    if (op.trace) {
+      const parity = await require('../motor/replay').compareInBrowser(page,gancho.spec,op.trace);
+      pruebas.push(prueba('replay_equivalente',parity.deterministic,true,'misma lógica Node y Chromium',parity));
+    }
     etapa = 'pulsar Jugar';
     try { await page.click('#btn-jugar', { timeout: 3000 }); }
     catch (e) {

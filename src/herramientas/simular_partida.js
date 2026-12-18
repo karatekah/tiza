@@ -24,7 +24,7 @@ function aEvento(sug) {
 }
 
 // Una pasada completa. conBot=false → nadie toca nada. aplicarHasta = cuántas entradas del bot se aplican de verdad (contrafactual).
-function pasada(M, spec, deps, { conBot, topePasos, pasosTrasEntrada, aplicarHasta }) {
+function pasada(M, spec, deps, { conBot, topePasos, pasosTrasEntrada, aplicarHasta, sink }) {
   const r = { estado: null, pasos: 0, entradas: 0, teclas: 0, punteros: 0, sugerenciasInvalidas: 0, error: null, donde: '', agotoTiempo: false, pasoPrimeraEntrada: null };
   const t0 = Date.now();
   let donde = 'crear';
@@ -33,6 +33,7 @@ function pasada(M, spec, deps, { conBot, topePasos, pasosTrasEntrada, aplicarHas
     const juego = M.crear(copia, deps);
     donde = 'estado';
     let estado = juego.estado();
+    sink?.state(0,estado);
     let limite = topePasos;
     while (r.pasos < limite) {
       if (!estado || estado.fase !== 'jugando') break;
@@ -43,6 +44,7 @@ function pasada(M, spec, deps, { conBot, topePasos, pasosTrasEntrada, aplicarHas
           const ev = aEvento(sug);
           if (!ev) r.sugerenciasInvalidas++;
           else {
+            sink?.input(r.pasos,ev);
             const indice = r.entradas;
             r.entradas++;
             if (ev.tipo === 'tecla') r.teclas++; else r.punteros++;
@@ -57,6 +59,7 @@ function pasada(M, spec, deps, { conBot, topePasos, pasosTrasEntrada, aplicarHas
       r.pasos++;
       donde = 'estado';
       estado = juego.estado();
+      sink?.state(r.pasos,estado);
       if (r.pasos % 600 === 0 && Date.now() - t0 > TOPE_MS) { r.agotoTiempo = true; break; }
     }
     r.estado = estado;
@@ -93,7 +96,8 @@ function simular_partida(spec, opciones) {
   const deps = { planck };
 
   // (1) Con el bot ideal.
-  const a = pasada(M, spec, deps, { conBot: true, topePasos });
+  const sink = op.grabar ? require('../motor/replay/recorder').recorder(spec,M) : null;
+  const a = pasada(M, spec, deps, { conBot: true, topePasos, sink });
   if (a.error) pruebas.push(prueba('sin_excepciones', false, true, 'la mecánica no lanza excepciones', `${a.donde}: ${a.error}`, `La mecánica lanzó una excepción en «${a.donde}» durante la partida del bot (paso ${a.pasos}).`));
   const faseA = a.estado && a.estado.fase;
   pruebas.push(prueba('ganable', !a.error && faseA === 'ganado', true, `fase 'ganado' en ≤ ${topePasos} pasos`,
@@ -143,7 +147,7 @@ function simular_partida(spec, opciones) {
       pruebas.push(prueba('verificar_sin_excepciones', false, true, 'M.verificar termina sin lanzar', String((e && e.message) || e), 'La verificación educativa lanzó una excepción.'));
     }
   }
-  return fin({ mediciones: (ef && ef.mediciones) || {}, estadoFinal: ef || null, pasos: a.pasos, entradas: a.entradas });
+  return fin({ trace: !a.error && sink ? sink.finish(a.pasos,ef) : undefined, mediciones: (ef && ef.mediciones) || {}, estadoFinal: ef || null, pasos: a.pasos, entradas: a.entradas });
 }
 
 module.exports = { simular_partida };
