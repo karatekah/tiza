@@ -8,3 +8,5 @@ public/juegos/*
 .vercel
 .env*
 !.env.example
+.tiza/
+build/templates/

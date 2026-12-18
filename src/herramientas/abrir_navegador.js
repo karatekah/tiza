@@ -4,6 +4,7 @@ let ejecutable;
 
 async function abrirNavegador() {
   const { chromium } = require('playwright');
+  if (process.env.PLAYWRIGHT_BUNDLED) return chromium.launch({headless:true});
   if (process.env.VERCEL && process.platform === 'linux') {
     const { default: navegador } = await import('@sparticuz/chromium');
     // Las solicitudes concurrentes de una instancia comparten la extracción, no el navegador.

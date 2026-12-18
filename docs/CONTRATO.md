@@ -78,3 +78,7 @@ La validación, la simulación, la prueba en navegador y la verificación devuel
 - **Vercel.** [`api/juego.js`](../api/juego.js) reconstruye `/juegos/<tema>` y `/descargas/<tema>.html` desde la plantilla. Los temas son `gravedad` y `frijol`. El parámetro opcional `grado` admite valores como `3.º de primaria`. La función de pedidos envía las capturas como datos en línea y elimina su directorio temporal al terminar.
 
 En local, `salidas/<id>/` contiene `registro.jsonl`, los informes y archivos por intento, la configuración elegida en `spec.json` y `resultado.json`. El estado pasa de `en_curso` a `listo` o `error`. Antes de compartir un juego, comprueba `url_jugar`, `url_descarga`, `respaldo`, `version_entregada`, `nota` e `informe.no_ejecutadas`. El estado `listo` puede incluir avisos. `entrega_verificada` vale `true` si la comprobación final pasó, `false` si falló o `null` si no se ejecutó. `revisado_por_modelo` indica si hubo revisión con modelo.
+
+## Verificación de entrega (0.1.1)
+
+Cada prueba se identifica por la pareja `etapa` e `id`. El adaptador de herramientas devuelve `success`, `status`, `durationMs`, `data`, `checks` y `errors`. Un informe incompleto, contradictorio o sin navegador bloquea la verificación. El resultado distingue `resultados.generacion`, `resultados.archivo` y `resultados.publicacion`. La publicación puede quedar en `null` si el servidor local está apagado. Una URL fallida se retira junto con su QR y se conserva la descarga local verificada.

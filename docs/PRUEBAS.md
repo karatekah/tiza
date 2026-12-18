@@ -86,3 +86,7 @@ En la ejecución pública del frijol, las **115 comprobaciones** incluyen 89 de 
 - **Solo hay un intento.** Verifica que `SIMULADO_FALLO=1` esté activo en el proceso y que no haya claves. Busca la nota del diseñador en `registro.jsonl`.
 - **El QR local no funciona en un teléfono.** Comprueba `BASE_URL` y la conectividad al servidor. Desde la consola local se verifica el archivo. Los pedidos del servidor también comprueban la URL cuando está disponible.
 - **El juego figura como listo con avisos.** Revisa `nota`, `informe.no_ejecutadas`, `revisado_por_modelo` y `entrega_verificada` antes de usarlo en clase.
+
+## Pruebas automáticas con Node 24
+
+Ejecuta `npm ci` y `npm test`. Las pruebas unitarias usan `npm run test:unit`. Las de integración usan `npm run test:integration` y requieren Chrome o Edge local. Con Chromium de Playwright usa `npx playwright install chromium` y establece `PLAYWRIGHT_BUNDLED=1`. La comprobación de una demo desplegada se ejecuta aparte con `npm run test:external`.

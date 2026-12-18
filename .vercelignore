@@ -6,3 +6,5 @@ public/juegos/
 pruebas/
 docs/
 node_modules/
+.tiza/
+build/templates/

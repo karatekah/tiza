@@ -18,7 +18,7 @@ const { evaluar } = require('./evaluador');
 const MAX_REPARACIONES = 3;
 const NOTA_RESPALDO = 'No logré terminar el juego a medida; te dejo una versión más sencilla que sí funciona';
 // Herramientas sin las cuales no se puede afirmar que el juego funciona ni que es exacto.
-const IMPRESCINDIBLES = { validar_spec: true, simular_partida: true, empaquetar: true, probar_juego: false };
+const IMPRESCINDIBLES = { validar_spec: true, simular_partida: true, empaquetar: true, probar_juego: true };
 
 function nuevoId() {
   const f = new Date();
@@ -39,7 +39,7 @@ function conLimite(promesa, ms, que) {
 
 function pruebaNoEjecutada(herramienta, motivo) {
   return {
-    id: 'herramienta_' + herramienta, pasa: false, bloqueante: !!IMPRESCINDIBLES[herramienta],
+    etapa:herramienta, id: 'herramienta_' + herramienta, pasa: false, bloqueante: !!IMPRESCINDIBLES[herramienta],
     esperado: 'ejecutada', medido: 'no ejecutada', detalle: motivo, no_ejecutada: true
   };
 }
@@ -100,7 +100,9 @@ async function crearJuego(pedido, opciones) {
     try {
       const r = await conLimite(Promise.resolve().then(() => h.fn(...args)), msMax || 90000, nombre);
       if (!r || typeof r !== 'object') return { ok: false, motivo: 'la herramienta ' + nombre + ' no devolvió un resultado' };
-      return { ok: true, r };
+      const result=require('../orquestador/quality-gate').normalizar(nombre,r);
+      if(!result.success && ['empaquetar','publicar'].includes(nombre))return {ok:false,motivo:'Resultado inválido'};
+      return {ok:true,r:{...r,pasa:result.success,pruebas:result.checks}};
     } catch (e) {
       return { ok: false, motivo: 'la herramienta ' + nombre + ' lanzó un error: ' + (e && e.message ? e.message : String(e)) };
     }
@@ -122,14 +124,13 @@ async function crearJuego(pedido, opciones) {
 
     // Paso 3: validar_spec + simular_partida (Node, sin navegador)
     const val = await usar('validar_spec', [spec], 20000);
-    if (val.ok) v.pruebas.push(...normalizar(val.r.pruebas)); else noEjecutada('validar_spec', val.motivo);
-    const validaOk = val.ok && !normalizar(val.r.pruebas).some((p) => !p.pasa && p.bloqueante);
+    if (val.ok) v.pruebas.push(...val.r.pruebas); else noEjecutada('validar_spec', val.motivo);
+    const validaOk = val.ok && !val.r.pruebas.some((p) => !p.pasa && p.bloqueante);
     {
       // Se simula siempre: si la validación ya falló, la partida jugada aporta el valor medido para la reparación.
       const sim = await usar('simular_partida', [spec], 60000);
       if (sim.ok) {
-        const vistos = new Set(v.pruebas.map((p) => p.id));
-        v.pruebas.push(...normalizar(sim.r.pruebas).filter((p) => !vistos.has(p.id)));
+        v.pruebas.push(...sim.r.pruebas);
         v.mediciones = sim.r.mediciones || null; v.ms.simular = sim.r.ms;
       } else noEjecutada('simular_partida', sim.motivo);
     }
@@ -161,7 +162,7 @@ async function crearJuego(pedido, opciones) {
     fs.mkdirSync(dirCapturas, { recursive: true });
     const nav = await usar('probar_juego', [v.rutaHtml, { dirCapturas }], 90000);
     if (nav.ok) {
-      const pn = normalizar(nav.r.pruebas);
+      const pn = nav.r.pruebas;
       v.pruebas.push(...pn);
       v.capturas = (nav.r.capturas || []).filter((c) => typeof c === 'string' && fs.existsSync(c));
       v.erroresConsola = nav.r.erroresConsola || [];
@@ -227,7 +228,7 @@ async function crearJuego(pedido, opciones) {
   async function terminarConError(texto, detalle) {
     emitir('error', texto, undefined, detalle);
     const resultado = {
-      id, pedido: String(pedido), estado: 'error', url_jugar: null, url_descarga: null, qr_data_url: null,
+      id, pedido: String(pedido), estado: 'error', resultados:{generacion:!!elegida,archivo:false,publicacion:false}, url_jugar: null, url_descarga: null, qr_data_url: null,
       titulo: (contrato && contrato.titulo_sugerido) || '', mecanica: (contrato && contrato.mecanica) || null, respaldo: false,
       nota: texto, intentos, informe: { pruebas: versiones.length ? versiones[versiones.length - 1].pruebas : [] }, capturas: [],
       segundos: Math.round((Date.now() - inicio) / 100) / 10, uso, proveedor: proveedor.info().proveedor, modelo: proveedor.info().modelo, simulado
@@ -389,7 +390,7 @@ async function crearJuego(pedido, opciones) {
     const urlAVerificar = (pub.ok && pub.r.url && hayServidor) ? pub.r.url : undefined;
     const ver = await usar('verificar_entrega', [{ rutaHtml: rutaVerificar, url: urlAVerificar }], 90000);
     if (ver.ok) {
-      entrega = { ejecutada: true, pasa: ver.r.pasa === true, pruebas: normalizar(ver.r.pruebas), url_verificada: urlAVerificar || null };
+      entrega = { ejecutada: true, pasa: ver.r.pasa === true, pruebas: ver.r.pruebas, url_verificada: urlAVerificar || null };
       const mal = entrega.pruebas.filter((p) => !p.pasa);
       emitir('verificar', (entrega.pasa
         ? 'Entrega verificada: el archivo abre y se juega sin internet' + (urlAVerificar ? ', y el enlace responde.' : '.')
@@ -405,6 +406,13 @@ async function crearJuego(pedido, opciones) {
 
     // ---------------------------------------------------------------- Listo
     const pruebasFinales = elegida.pruebas.concat(entrega.ejecutada ? entrega.pruebas : [pruebaNoEjecutada('verificar_entrega', ver.motivo || '')]);
+    const archivoOK=ver.ok&&ver.r.archivo===true&&!entrega.pruebas.some(c=>c.id==='contrato_invalido');
+    if(!archivoOK)return terminarConError('Falló la verificación del archivo offline.',{pruebas:pruebasFinales});
+    const publicado=!pub.ok?false:urlAVerificar?ver.r.publicacion===true&&entrega.pasa:null;
+    if(publicado===false){
+      urlJugar=null;qr=null;urlDescarga=op.demo?null:urlDe(elegida.rutaHtml)+'?descargar=1';
+      publicacion={modo:'sin_publicar'};
+    }
     const info = proveedor.info();
     const resultado = {
       id, pedido: String(pedido), estado: 'listo',
@@ -416,7 +424,7 @@ async function crearJuego(pedido, opciones) {
       uso,
       // extras fuera del contrato (no estorban a quien no los lea)
       version_entregada: elegida.etiqueta, proveedor: info.proveedor, modelo: info.modelo, simulado, llamadas_a_modelo: llamadasModelo,
-      revisado_por_modelo: elegida.evaluado, publicacion, entrega_verificada: entrega.ejecutada ? entrega.pasa : null,
+      revisado_por_modelo: elegida.evaluado, publicacion, entrega_verificada: archivoOK && publicado!==false, resultados:{generacion:true,archivo:archivoOK,publicacion:publicado},
       archivo_local: urlDe(elegida.rutaHtml), carpeta: urlDe(dir)
     };
     escribir('resultado.json', resultado);

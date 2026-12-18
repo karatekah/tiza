@@ -1,6 +1,6 @@
 {
   "name": "tiza",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Agentes que configuran, juegan, miden y corrigen un motor fijo de minijuegos educativos",
   "scripts": {
@@ -8,13 +8,28 @@
     "crear": "node src/agentes/bucle.js",
     "simular": "node src/herramientas/simular_partida.js",
     "probar": "node src/herramientas/probar_juego.js",
-    "empaquetar": "node src/herramientas/empaquetar.js"
+    "empaquetar": "node src/herramientas/empaquetar.js",
+    "test:unit": "node --test \"pruebas/unit/*.test.js\"",
+    "test:integration": "node --test --test-concurrency=1 \"pruebas/integration/*.test.js\" && node pruebas/todo.js && node pruebas/falsos.js && node pruebas/portada.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "npm run typecheck && npm run test:unit && npm run test:integration",
+    "test:external": "node pruebas/demo.js"
   },
   "license": "MIT",
   "dependencies": {
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/sdk-trace-base": "^2.12.2",
     "@sparticuz/chromium": "158.0.1",
     "planck": "^1.5.1",
     "playwright": "^1.66.0",
     "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "fast-check": "^4.11.1",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

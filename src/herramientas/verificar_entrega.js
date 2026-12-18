@@ -33,9 +33,10 @@ async function revisar(navegador, destino, { sinRed, prefijo, nombre, contenidoL
       cargaOk = sinRed ? true : estado === 200;
       detalleCarga = sinRed ? 'cargado' : `HTTP ${estado}`;
       if (cargaOk && contenidoLocal && resp) {
-        const remoto = await resp.text().catch(() => null);
-        if (remoto !== null) pruebas.push(prueba(`${prefijo}_mismo_contenido`, remoto === contenidoLocal, false, 'la URL sirve exactamente el archivo local', remoto === contenidoLocal ? 'idéntico' : `local ${contenidoLocal.length} caracteres, remoto ${remoto.length}`,
-          remoto === contenidoLocal ? '' : 'Lo publicado no coincide con el archivo local (¿despliegue antiguo o caché?).'));
+        const remoto = await resp.body().catch(() => null);
+        const igual = !!remoto && remoto.equals(contenidoLocal);
+        pruebas.push(prueba(`${prefijo}_mismo_contenido`, igual, true, 'bytes idénticos',
+          igual ? 'idénticos' : 'diferentes o ilegibles', igual ? '' : 'El enlace no sirve el archivo generado.'));
       }
     } catch (e) { detalleCarga = String((e && e.message) || e).split('\n')[0]; }
     pruebas.unshift(prueba(`${prefijo}_carga`, cargaOk, true, sinRed ? `${nombre} abre con la red cortada` : `${nombre} responde HTTP 200`, detalleCarga, cargaOk ? '' : `No se pudo abrir ${nombre}.`));
@@ -72,7 +73,18 @@ async function verificar_entrega(args) {
   const t0 = Date.now();
   const { rutaHtml, url } = args || {};
   const pruebas = [];
-  const fin = () => ({ pasa: !pruebas.some((p) => p.bloqueante && !p.pasa), pruebas, ms: Date.now() - t0 });
+  const aprobado = prefijo => {
+    const ids = ['carga','jugar_funciona','lienzo_no_vacio','cero_peticiones_externas','cero_errores'];
+    if (prefijo === 'url') ids.push('mismo_contenido');
+    return ids.every(id => pruebas.some(p => p.id === prefijo + '_' + id && p.pasa)) &&
+      !pruebas.some(p => p.id.startsWith(prefijo + '_') && p.bloqueante && !p.pasa);
+  };
+  const fin = () => {
+    const archivo = aprobado('archivo');
+    const publicacion = url ? aprobado('url') : null;
+    return { pasa: archivo && publicacion !== false && !pruebas.some(p => p.bloqueante && !p.pasa),
+      archivo, publicacion, pruebas, ms: Date.now() - t0 };
+  };
   const ruta = rutaHtml ? path.resolve(String(rutaHtml)) : null;
   if (!ruta || !fs.existsSync(ruta)) {
     pruebas.push(prueba('archivo_existe', false, true, 'archivo HTML del juego', ruta || 'sin rutaHtml', 'No existe el archivo a verificar.'));
@@ -84,7 +96,7 @@ async function verificar_entrega(args) {
     if (propio) navegador = await abrirNavegador();
     let contenidoLocal = null;
     if (ruta && fs.existsSync(ruta)) {
-      contenidoLocal = fs.readFileSync(ruta, 'utf8');
+      contenidoLocal = fs.readFileSync(ruta);
       const bytes = Buffer.byteLength(contenidoLocal);
       pruebas.push(prueba('archivo_tamano', bytes < 5 * 1024 * 1024, false, '< 5 MB para que se descargue rápido', `${Math.round(bytes / 1024)} KB`, bytes < 5 * 1024 * 1024 ? '' : 'El archivo es pesado para datos móviles.'));
       pruebas.push(...await revisar(navegador, pathToFileURL(ruta).href, { sinRed: true, prefijo: 'archivo', nombre: 'el archivo descargado' }));
