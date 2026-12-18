@@ -1,7 +1,7 @@
 // probar_juego(rutaHtml, {dirCapturas}) → Promise<{ pasa, pruebas, capturas, erroresConsola, textoVisible, ms }>
 // Abre el HTML empaquetado con Playwright y reloj falso instalado ANTES de cargar, pulsa #btn-jugar y juega:
 // bucle de clock.runFor(…) + window.__game.sugerencia() ejecutada con teclado y ratón REALES.
-// Nunca usa clock.fastForward (dispara cada temporizador una sola vez y el juego no avanza).
+// Con replay validado se agrupan cuadros de espera, manteniendo los pasos de física a 60 Hz.
 // CLI: node src/herramientas/probar_juego.js salidas/x.html [dirCapturas]
 'use strict';
 const fs = require('fs');
@@ -201,7 +201,7 @@ async function probar_juego(rutaHtml, opciones) {
       let fase = null, error = null;
       try { fase = g && typeof g.estado === 'function' ? g.estado().fase : null; } catch (e) { error = String(e && e.message || e); }
       return {
-        game: !!g, estado: !!g && typeof g.estado === 'function', sugerencia: !!g && typeof g.sugerencia === 'function',
+        version:g?.version, game: !!g, estado: !!g && typeof g.estado === 'function', sugerencia: !!g && typeof g.sugerencia === 'function',
         boton: !!document.querySelector('#btn-jugar'), lienzo: !!document.querySelector('canvas#lienzo'), fase, error,
         spec: g && g.spec ? JSON.parse(JSON.stringify(g.spec)) : null, texto: document.body ? document.body.innerText : ''
       };
@@ -220,8 +220,10 @@ async function probar_juego(rutaHtml, opciones) {
     if (faltan.length || gancho.error) return fin();
     pruebas.push(prueba('fase_inicial', gancho.fase === 'inicio', false, "fase 'inicio' antes de pulsar Jugar", gancho.fase, gancho.fase === 'inicio' ? '' : 'El juego no espera al botón Jugar.'));
 
+    let esperaAcelerada = false;
     if (op.trace) {
       const parity = await require('../motor/replay').compareInBrowser(page,gancho.spec,op.trace);
+      esperaAcelerada = parity.deterministic && gancho.version === op.trace.engineVersion && !op.msPorIteracion;
       pruebas.push(prueba('replay_equivalente',parity.deterministic,true,'misma lógica Node y Chromium',parity));
     }
     etapa = 'pulsar Jugar';
@@ -234,7 +236,7 @@ async function probar_juego(rutaHtml, opciones) {
     await page.clock.runFor(64);
     const leer = () => page.evaluate(() => {
       const g = window.__game, e = g.estado();
-      return { fase: e.fase, sug: g.sugerencia(), estado: JSON.parse(JSON.stringify(e)) };
+      return { pasos: g.pasos, fase: e.fase, sug: g.sugerencia(), estado: JSON.parse(JSON.stringify(e)) };
     });
     let r = await leer();
     pruebas.push(prueba('jugar_inicia_partida', r.fase === 'jugando', true, "fase 'jugando' tras pulsar #btn-jugar", r.fase, r.fase === 'jugando' ? '' : 'Pulsar Jugar no inicia la partida.'));
@@ -321,7 +323,18 @@ async function probar_juego(rutaHtml, opciones) {
           continue;
         }
       }
-      await page.clock.runFor(chunk); tJuego += chunk;
+      if (esperaAcelerada && !r.sug && Number.isInteger(r.pasos)) {
+        // El bucle fijo acumula hasta 250 ms. El reloj avanza una vez y el motor
+        // integra todos los pasos. El bot y los controles siguen siendo reales.
+        const siguiente = op.trace.events[entradas]?.tick ?? op.trace.finalTick;
+        const margenMs = (siguiente - r.pasos - 1) * 1000 / op.trace.tickRate;
+        const espera = Math.max(MS_ITERACION, Math.min(192, Math.floor(margenMs / 16) * 16));
+        await page.clock.fastForward(espera);
+        tJuego += espera;
+      } else {
+        await page.clock.runFor(chunk);
+        tJuego += chunk;
+      }
       iter++;
       if (!hayM1 && tJuego >= 1000) { await muestrear(page, 'm1'); hayM1 = true; }
       if (!capJugando && tJuego >= 1500) { await cap('2-jugando'); capJugando = true; textos.push('[Durante la partida]', await page.evaluate(() => document.body.innerText)); }
@@ -331,8 +344,12 @@ async function probar_juego(rutaHtml, opciones) {
     etapa = 'pantalla final';
     // La pantalla final puede tardar un poco en aparecer (transición del núcleo): se espera hasta 3 s de reloj falso.
     const hayReintentar = () => page.evaluate(() => { const b = document.querySelector('#btn-reintentar'); if (!b) return false; const c = b.getBoundingClientRect(); return c.width > 0 && c.height > 0; });
-    await page.clock.runFor(250);
-    for (let i = 0; i < 11 && (r.fase === 'ganado' || r.fase === 'perdido') && !(await hayReintentar()); i++) await page.clock.runFor(250);
+    // En la pantalla final sólo queda el temporizador de presentación.
+    for (let i = 0; i < 12; i++) {
+      if (esperaAcelerada) await page.clock.fastForward(250);
+      else await page.clock.runFor(250);
+      if (!['ganado','perdido'].includes(r.fase) || await hayReintentar()) break;
+    }
     const final = await leer();
     await muestrear(page, 'm2');
     await cap('3-final');

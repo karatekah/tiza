@@ -26,7 +26,8 @@
     "reproducir": "node pruebas/reproducir.js",
     "lint": "eslint src api pruebas scripts",
     "test:browser": "node --test --test-concurrency=1 \"pruebas/integration/*.test.js\"",
-    "release": "node scripts/release.js"
+    "release": "node scripts/release.js",
+    "benchmark:cold": "node pruebas/benchmark-cold.js"
   },
   "license": "MIT",
   "dependencies": {
