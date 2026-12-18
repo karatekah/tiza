@@ -52,9 +52,12 @@ async function crearJuego(pedido, opciones) {
   const tools=createTools(ctx);
   const usar=tools.run;
   const inicio=ctx.start, topeMs=budget(op), limite=ctx.deadline;
-  const providerKey = Object.freeze( [proveedor.info().proveedor,proveedor.info().modelo,process.env.SIMULADO_FALLO]);
+  const supplied=op.spec==null?null:structuredClone(op.spec);
+  const localOnly=op.soloArchivo||!!(supplied&&!op.demo);
+  const providerInfo=supplied?{proveedor:'local',modelo:'ninguno',simulado:true}:proveedor.info();
+  const providerKey=[providerInfo.proveedor,providerInfo.modelo,supplied?hash(supplied):process.env.SIMULADO_FALLO];
   const seen=new Set();
-  const simulado = proveedor.esSimulado();
+  const simulado = providerInfo.simulado;
   const RESERVA_MS = simulado ? 3000 : 40000; // lo que se guarda para respaldo + publicar + verificar
   const uso = { entrada: 0, salida: 0, llamadas: 0, por_etapa: {} };
   let llamadasModelo = 0;
@@ -216,7 +219,7 @@ async function crearJuego(pedido, opciones) {
       id, pedido: String(pedido), estado: 'error', entrega_verificada: false, resultados: {generacion: !!elegida, archivo: false, publicacion: false}, url_jugar: null, url_descarga: null, qr_data_url: null,
       titulo: (contrato && contrato.titulo_sugerido) || '', mecanica: (contrato && contrato.mecanica) || null, respaldo: false,
       nota: texto, intentos, informe: { pruebas: versiones.length ? versiones[versiones.length - 1].pruebas : [] }, capturas: [],
-      segundos: Math.round((Date.now() - inicio) / 100) / 10, uso, proveedor: proveedor.info().proveedor, modelo: proveedor.info().modelo, simulado
+      segundos: Math.round((Date.now() - inicio) / 100) / 10, uso, proveedor: providerInfo.proveedor, modelo: providerInfo.modelo, simulado
     };
     escribir('resultado.json', resultado);
     return resultado;
@@ -226,7 +229,11 @@ async function crearJuego(pedido, opciones) {
     // ---------------------------------------------------------------- Paso 1: Planificador
     let planFallo = null;
     try {
-      const plan = await ctx.step('planificar',[pedido,providerKey],()=>planificar(pedido, { limiteMs: msParaModelo(), alReintento }));
+      const plan = await ctx.step('planificar',[pedido,providerKey],()=>supplied?{
+        contrato:{pedido_original:pedido,mecanica:supplied.mecanica,grado:supplied.grado,
+          objetivo_aprendizaje:supplied.objetivo,titulo_sugerido:supplied.titulo,tema:supplied.tema},
+        ...providerInfo
+      }:planificar(pedido, { limiteMs: msParaModelo(), alReintento }));
       sumarUso('planificar', plan);
       contrato = plan.contrato;
       escribir('contrato.json', contrato);
@@ -236,6 +243,7 @@ async function crearJuego(pedido, opciones) {
       planFallo = e;
     }
     ctx.check();
+    if(planFallo && supplied)return terminarConError('No se pudo preparar la configuración.');
     if (planFallo) {
       // Sin Planificador no hay juego a medida. Se elige mecánica por palabras clave (código, sin modelo) y se va al respaldo.
       const e = proveedor.elegirMecanicaPorPalabras(pedido);
@@ -256,7 +264,7 @@ async function crearJuego(pedido, opciones) {
       let dis;
       try {
         ctx.plugin = contrato.mecanica;
-        dis = await ctx.step(etapa,[contrato,pedido,reparacion,providerKey],()=>disenar({ contrato, pedido, reparacion }, { limiteMs: msParaModelo(), alReintento }));
+        dis = await ctx.step(etapa,[contrato,pedido,reparacion,providerKey],()=>supplied?{spec:supplied,...providerInfo}:disenar({ contrato, pedido, reparacion }, { limiteMs: msParaModelo(), alReintento }));
         if(seen.has(hash(dis.spec))) throw Error('Ciclo de reparación detectado');
         seen.add(hash(dis.spec));
         if(dis.cambio) escribir('patch-'+n+'.json',dis.cambio);
@@ -276,7 +284,7 @@ async function crearJuego(pedido, opciones) {
         'spec', { intento: n, spec: dis.spec, enviado_al_disenador: reparacion ? { pruebas_fallidas: reparacion.pruebasFallidas, spec_base: 'spec-' + reparacion.base + '.json' } : undefined,
           defecto_intencional: dis.defecto_intencional || undefined, modelo: modeloDe(dis) });
 
-      const v = await probarVersion(dis.spec, n, { conEvaluador: true, contrato });
+      const v = await probarVersion(dis.spec, n, { conEvaluador: !supplied, contrato });
       ctx.check();
       ctx.move('decidir');
       if(reparacion){
@@ -312,6 +320,7 @@ async function crearJuego(pedido, opciones) {
           'decision', { decision: 'entregar', intento: n, version: n, no_ejecutadas: v.no_ejecutadas });
         break;
       }
+      if(supplied)return terminarConError('La configuración proporcionada no pasó las comprobaciones.',{pruebas:v.pruebas});
       const candidatas = versiones.filter(entregable);
       const quedanReparaciones = n < 1 + MAX_REPARACIONES;
       const hayTiempo = simulado || msParaModelo() >= 8000;
@@ -337,6 +346,7 @@ async function crearJuego(pedido, opciones) {
         'decision', { decision: 'reparar', intento: n, version: n, base: base.etiqueta, motivos, pruebas_fallidas: reparacion.pruebasFallidas });
     }
 
+    if(supplied&&!elegida)return terminarConError('No se pudo utilizar la configuración proporcionada.');
     // Sin versión limpia: la mejor anterior que pase las bloqueantes y sin errores graves de exactitud; si no, respaldo.
     if (!elegida) {
       const aptas = versiones.filter((v) => entregable(v) && !v.hallazgos.some((h) => h.gravedad === 'grave' && h.categoria === 'exactitud'));
@@ -377,7 +387,8 @@ async function crearJuego(pedido, opciones) {
       const menores = elegida.pruebas.filter((p) => !p.pasa && !p.no_ejecutada);
       if (menores.length) nota = (nota ? nota + ' ' : '') + 'Quedó sin pasar ' + menores.length + ' prueba(s) no bloqueante(s): ' + menores.map((p) => p.id).join(', ') + '.';
     }
-    if (simulado) nota = (nota ? nota + ' ' : '') + 'Hecho en ' + proveedor.MARCA_SIMULADO + ': el juego sale de la spec de ejemplo y nadie revisó el contenido.';
+    if(supplied)nota=(nota?nota+' ':'')+'Configuración local comprobada sin utilizar un modelo.';
+    else if (simulado) nota = (nota ? nota + ' ' : '') + 'Hecho en ' + proveedor.MARCA_SIMULADO + ': el juego sale de la spec de ejemplo y nadie revisó el contenido.';
     escribir('spec.json', elegida.spec);
     if(elegida.trace) escribir('replay.json',elegida.trace);
 
@@ -387,8 +398,10 @@ async function crearJuego(pedido, opciones) {
     let urlDescarga = urlDe(elegida.rutaHtml) + '?descargar=1';
     let qr = null; let publicacion = { modo: 'sin_publicar' };
     let rutaVerificar = elegida.rutaHtml;
-    const pub = await usar('publicar', [{ id, rutaHtml: elegida.rutaHtml, slug: slugDe(titulo), demo: op.demo }], Math.max(30000, Math.min(120000, limite - Date.now())));
-    if (pub.ok && pub.r.url) {
+    const pub = localOnly ? {ok:false} : await usar('publicar', [{ id, rutaHtml: elegida.rutaHtml, slug: slugDe(titulo), demo: op.demo }], Math.max(30000, Math.min(120000, limite - Date.now())));
+    if(localOnly){
+      emitir('publicar','Sólo se prepara el archivo local.');
+    }else if (pub.ok && pub.r.url) {
       urlJugar = pub.r.url; urlDescarga = pub.r.url_descarga || urlDescarga; qr = pub.r.qr_data_url || null;
       publicacion = { modo: pub.r.modo || 'local', ms: pub.r.ms, url: pub.r.url };
       emitir('publicar','Publicación preparada. Comprobando la entrega.', 'publicacion',
@@ -424,7 +437,7 @@ async function crearJuego(pedido, opciones) {
     const pruebasFinales = elegida.pruebas.concat(entrega.ejecutada ? entrega.pruebas : [pruebaNoEjecutada('verificar_entrega', ver.motivo || '')]);
     const archivoOK = ver.ok && ver.r.archivo === true && !entrega.pruebas.some(p=>p.id==='contrato_invalido');
     if (!archivoOK) return terminarConError('Falló la verificación del archivo sin conexión.', {pruebas:pruebasFinales});
-    const publicado = !pub.ok ? false : urlAVerificar ? ver.r.publicacion === true && entrega.pasa : null;
+    const publicado = localOnly ? null : !pub.ok ? false : urlAVerificar ? ver.r.publicacion === true && entrega.pasa : null;
     if (publicado === false) {
       urlJugar = null; qr = null;
       urlDescarga = op.demo ? null : urlDe(elegida.rutaHtml) + '?descargar=1';
@@ -432,7 +445,7 @@ async function crearJuego(pedido, opciones) {
     }
     ctx.check();
     ctx.move('listo');
-    const info = proveedor.info();
+    const info = providerInfo;
     const resultado = {
       metricas:ctx.metrics,resumen_metricas:ctx.finish(true),
       id, pedido: String(pedido), estado: 'listo',

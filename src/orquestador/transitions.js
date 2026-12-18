@@ -9,7 +9,7 @@ const transitions={
   empaquetar:['probar_juego','decidir'],
   probar_juego:['evaluar','decidir'],
   evaluar:['decidir'],
-  decidir:['reparar','validar_spec','publicar'],
+  decidir:['reparar','validar_spec','publicar','verificar_entrega'],
   publicar:['verificar_entrega'],
   verificar_entrega:['listo'],
   listo:[],error:[]

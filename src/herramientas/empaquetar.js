@@ -23,7 +23,11 @@ function leerPlanck() {
 
 const {bundle}=require('../motor/core/bundle');
 
-function generarHtml(spec) {
+function generarHtml(spec,options={}) {
+  if(!options.build){
+    const ready=require('../demo/prebuilt').prebuilt(spec);
+    if(ready)return ready;
+  }
   if (!spec || typeof spec !== 'object') throw new Error('empaquetar: la spec debe ser un objeto');
   const plantilla = fs.readFileSync(path.join(DIR_MOTOR, 'plantilla.html'), 'utf8');
   const M=require('../motor/mecanicas')[spec.mecanica];

@@ -5,14 +5,21 @@
   "functions": {
     "api/pedidos.js": {
       "maxDuration": 180,
-      "includeFiles": "{package-lock.json,src/agentes/**,src/orquestador/**,src/herramientas/**,src/motor/**,specs/**,datos/**,node_modules/planck/dist/planck.min.js,node_modules/@sparticuz/chromium/bin/**}"
+      "includeFiles": "{src/demo/**,build/templates/**,package-lock.json,src/agentes/**,src/orquestador/**,src/herramientas/**,src/motor/**,specs/**,datos/**,node_modules/planck/dist/planck.min.js,node_modules/@sparticuz/chromium/bin/**}"
     },
     "api/juego.js": {
-      "includeFiles": "{src/motor/**,specs/**,node_modules/planck/dist/planck.min.js}"
+      "includeFiles": "{src/demo/**,build/templates/**,src/motor/**,specs/**,node_modules/planck/dist/planck.min.js}"
     }
   },
   "rewrites": [
-    { "source": "/juegos/:tema", "destination": "/api/juego?tema=:tema" },
-    { "source": "/descargas/:tema.html", "destination": "/api/juego?tema=:tema&descargar=1" }
-  ]
+    {
+      "source": "/juegos/:tema",
+      "destination": "/api/juego?tema=:tema"
+    },
+    {
+      "source": "/descargas/:tema.html",
+      "destination": "/api/juego?tema=:tema&descargar=1"
+    }
+  ],
+  "buildCommand": "npm run build"
 }

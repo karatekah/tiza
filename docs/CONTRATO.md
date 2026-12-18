@@ -94,3 +94,7 @@ El registro descubre directorios de `src/motor/plugins` con manifiesto 1.x y dep
 ## Ejecución y parches (0.4.0)
 
 `crearJuego(pedido,{dir,id,recuperar:true,signal,topeMs})` reanuda etapas confirmadas del mismo pedido si coinciden las entradas, el código y el entorno. El límite de la demo es 165 s. Los parches llevan `baseHash`, `reason` y hasta 16 operaciones `replace` sobre escalares autorizados existentes. Se rechazan rutas repetidas, bases desactualizadas, ciclos y regresiones. Máximo tres reparaciones. Si falla el enlace en la demo se entrega `archivo_base64` con la copia offline verificada antes de borrar el directorio temporal.
+
+## Plantillas y caché (0.5.0)
+
+`npm run crear:spec -- ./mi-juego.json` usa el esquema de un plugin registrado y genera sólo el HTML local verificado, sin pedir ni cargar credenciales. El equivalente en JavaScript es `crearJuego(titulo,{spec,soloArchivo:true})`. No reemplaza una configuración inválida por otra temática. `src/demo/catalogo.js` limita la demo pública a sus ejemplos autorizados. El motor acepta otras temáticas y plugins locales. Los resultados compatibles se reutilizan por contenido, excepto la comprobación de enlaces publicados.

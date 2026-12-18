@@ -5,16 +5,7 @@ const path = require('node:path');
 const { crearJuego, nuevoId } = require('../src/agentes/bucle');
 const proveedor = require('../src/agentes/proveedor');
 
-function temaDemo(pedido) {
-  const texto = pedido.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const gravedad = /\b(gravedad|gravitacion|caida libre|caida de (los )?cuerpos)\b/.test(texto);
-  const frijol = /\b(frijol(es)?|frejol(es)?)\b/.test(texto);
-  if (gravedad === frijol) return null;
-  const { nombre } = proveedor.elegirMecanicaPorPalabras(pedido);
-  if (gravedad && nombre === 'suelta_y_acierta') return 'gravedad';
-  if (frijol && nombre === 'cuida_y_ordena') return 'frijol';
-  return null;
-}
+const {temaDemo,plantilla}=require('../src/demo/catalogo');
 
 module.exports = async function pedidos(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
@@ -44,7 +35,7 @@ module.exports = async function pedidos(req, res) {
   res.setHeader('X-Pedido', id);
   try {
     const resultado = await crearJuego(pedido, {
-      id, dir, demo, topeMs:165000,
+      id, dir, demo, spec:plantilla(tema,grado), topeMs:165000,
       urlDe(ruta) {
         if (ruta.endsWith('.png')) return 'data:image/png;base64,' + fs.readFileSync(ruta, 'base64');
         return ruta.endsWith('.html') ? demo.url : null;

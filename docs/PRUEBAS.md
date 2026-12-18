@@ -102,3 +102,7 @@ Ejecuta `npm ci` y `npm test`. Las pruebas unitarias usan `npm run test:unit`. L
 ## Ejecución y parches (0.4.0)
 
 `node --test pruebas/unit/patch.test.js pruebas/integration/workflow.test.js` cubre bases incorrectas, restricciones de rutas, cancelación, fallo intencional, reproducción de la partida anterior, publicación fallida y reanudación. Las versiones y evidencias se guardan en el directorio de salida del pedido.
+
+## Plantillas y caché (0.5.0)
+
+`npm run build` prepara plantillas de la demo, con y sin grado. La integración de plantillas usa un tema sintético de números pares sin servicios externos. `npm run benchmark`, `benchmark:simulation`, `benchmark:bundle` y `benchmark:browser` miden series locales por juego. Cambia `TIZA_SAMPLES` para aumentar el número de pares. Los tiempos en caliente requieren caché válida y excluyen la disponibilidad de URLs.
