@@ -3,7 +3,7 @@ const {context,trace,SpanStatusCode}=require('@opentelemetry/api');
 const {BasicTracerProvider,SimpleSpanProcessor,ConsoleSpanExporter}=require('@opentelemetry/sdk-trace-base');
 const provider = new BasicTracerProvider({spanProcessors:process.env.TIZA_OTEL_CONSOLE==='1'
   ?[new SimpleSpanProcessor(new ConsoleSpanExporter())]:[]});
-const tracer=provider.getTracer('tiza-engine','1.0.0');
+const tracer=provider.getTracer('tiza-engine',require('../../package.json').version);
 function start() {
   const root=tracer.startSpan('crearJuego');
   const parent=trace.setSpan(context.active(),root);
