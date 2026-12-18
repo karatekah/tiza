@@ -15,15 +15,21 @@ function prueba(id, pasa, bloqueante, esperado, medido, detalle) {
 
 // Normaliza lo que devuelva una mecánica para que siempre tenga el formato único de prueba.
 function normalizarPruebas(lista, prefijo) {
-  if (!Array.isArray(lista)) return [];
-  return lista.filter((p) => p && typeof p === 'object').map((p, i) => ({
-    id: String(p.id || `${prefijo || 'prueba'}_${i + 1}`),
-    pasa: p.pasa === true,
-    bloqueante: p.bloqueante !== false,
-    esperado: p.esperado === undefined ? null : p.esperado,
-    medido: p.medido === undefined ? null : p.medido,
-    detalle: p.detalle == null ? '' : String(p.detalle)
-  }));
+  const error = () => prueba('contrato_invalido',false,true,'pruebas completas y únicas',prefijo,'Informe de plugin vacío, duplicado o incompleto');
+  if (!Array.isArray(lista) || !lista.length) return [error()];
+  const ids = new Set(), checks=[];
+  let invalido=false;
+  for(const p of lista){
+    if(typeof p?.id!=='string'||!p.id.trim()||ids.has(p.id)||typeof p.pasa!=='boolean'||
+        typeof p.bloqueante!=='boolean'||!Object.hasOwn(p,'esperado')||!Object.hasOwn(p,'medido')){
+      invalido=true;
+      continue;
+    }
+    ids.add(p.id);
+    checks.push({...p,esperado:p.esperado??null,medido:p.medido??null,detalle:String(p.detalle??'')});
+  }
+  if(invalido)checks.push(error());
+  return checks;
 }
 
 // Registro de mecánicas: las reales + las que se pasen por opciones o por MECANICA_EXTRA (ruta a un módulo; solo para pruebas).

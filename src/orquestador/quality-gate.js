@@ -10,7 +10,7 @@
 const requeridas = {
   validar_spec: ['spec_es_objeto','mecanica_existe','esquema_mecanica','fuentes_presentes','fuentes_completas'],
   simular_partida: ['ganable','no_gana_sin_jugar','estado_cumple_contrato','determinista'],
-  probar_juego: ['gancho_de_pruebas','jugar_inicia_partida','lienzo_no_vacio','llega_a_ganado','control_cambia_estado','control_cambia_pixeles','sin_errores_de_consola','cero_peticiones_externas'],
+  probar_juego: ['gancho_de_pruebas','jugar_inicia_partida','lienzo_visible','lienzo_no_vacio','llega_a_ganado','control_cambia_estado','control_cambia_pixeles','sin_errores_de_consola','cero_peticiones_externas'],
   verificar_entrega: ['archivo_carga','archivo_jugar_funciona','archivo_lienzo_no_vacio','archivo_cero_peticiones_externas','archivo_cero_errores']
 };
 /** @param {string} etapa @param {any} data @returns {ToolResult<any>} */
@@ -39,6 +39,16 @@ function normalizar(etapa, data, durationMs = 0) {
     }
     if (data?.pasa && (cumple.some(id => !ids.has(id)) || checks.some(c => !c.pasa && c.bloqueante))) invalido = true;
     if (!data?.pasa && !checks.some(c => !c.pasa && c.bloqueante)) invalido = true;
+    if (etapa==='verificar_entrega') {
+      const completo = cumple.every(id=>checks.some(c=>c.id===id && c.pasa));
+      if (typeof data?.archivo !== 'boolean' || data.archivo!==completo) invalido=true;
+      const remote=['url_carga','url_jugar_funciona','url_lienzo_no_vacio','url_cero_peticiones_externas','url_cero_errores','url_mismo_contenido'];
+      const urlOK=remote.every(id=>checks.some(c=>c.id===id && c.pasa));
+      if(data?.publicacion===true && !urlOK || data?.publicacion===false && data.pasa===true ||
+         data?.publicacion==null && checks.some(c=>c.id.startsWith('url_'))){
+        emitir('contrato_publicacion',false,'Faltan pruebas del enlace o se contradicen');
+      }
+    }
     if (invalido) emitir('contrato_invalido', false, 'Informe ausente, incompleto o contradictorio');
   }
   const errors = checks.filter(c => !c.pasa && c.bloqueante).map(c=>({code:c.id, message:c.detalle || String(c.medido)}));
